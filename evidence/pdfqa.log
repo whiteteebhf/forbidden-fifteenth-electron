@@ -1,0 +1,9 @@
+PASS  Tectonic and LaTeX logs, no warnings, errors or bad boxes
+PASS  Clean builds match main.tex 122014 bytes 6627e39a1c8ea4274f0f054d5ed59be1e314c9cba2ed21a4725b2aaaaffbcd42
+PASS  Clean builds match main.pdf 307011 bytes c61f3eb4b297b8ce86e79d9eebb838ab23ad2d68ea86f59673a653bc70a0bd5a
+PASS  Clean builds match main.log 29560 bytes ca18a689e494b946e81b2b5c20869c29f5caedd8928310e902d20c583d56d281
+PASS  106 distinct labels, 113 reference targets, 11 cited bibliography entries
+PASS  34 nonblank letter-size pages, title, author, affiliation, contact, date, MSC, AI disclosure
+PASS  55 bookmarks, 124 internal links with valid targets, 18 distinct external targets including 9 DOIs and 4 arXiv IDs
+PASS  30 embedded font subsets, no Type 3 fonts, two vector figures, no raster images, seven numbered tables
+PASS  Signed energy numerators, reserve numerators and displayed values extracted from PDF

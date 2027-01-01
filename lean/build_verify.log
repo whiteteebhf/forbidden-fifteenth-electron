@@ -1,0 +1,42 @@
+$ lean --version
+Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+$ lake --version
+Lake version 5.0.0-src+6be762c (Lean version 4.37.1)
+$ lake clean
+$ lake build
+✔ [3/11] Built ForbiddenFifteenth.Data (1.3s)
+✔ [5/11] Built ForbiddenFifteenth.Finite (1.4s)
+✔ [7/11] Built ForbiddenFifteenth.Bridge (1.3s)
+ℹ [9/11] Built ForbiddenFifteenth (740ms)
+info: ForbiddenFifteenth.lean:22:0: 'ForbiddenFifteenth.geometrySizes' does not depend on any axioms
+info: ForbiddenFifteenth.lean:23:0: 'ForbiddenFifteenth.i9GeometryValid' does not depend on any axioms
+info: ForbiddenFifteenth.lean:24:0: 'ForbiddenFifteenth.int3GeometryValid' does not depend on any axioms
+info: ForbiddenFifteenth.lean:25:0: 'ForbiddenFifteenth.i9Prepared' does not depend on any axioms
+info: ForbiddenFifteenth.lean:26:0: 'ForbiddenFifteenth.int3Prepared' does not depend on any axioms
+info: ForbiddenFifteenth.lean:27:0: 'ForbiddenFifteenth.i9Reserves' does not depend on any axioms
+info: ForbiddenFifteenth.lean:28:0: 'ForbiddenFifteenth.int3Reserves' does not depend on any axioms
+info: ForbiddenFifteenth.lean:29:0: 'ForbiddenFifteenth.i9Values' does not depend on any axioms
+info: ForbiddenFifteenth.lean:30:0: 'ForbiddenFifteenth.int3Values' does not depend on any axioms
+info: ForbiddenFifteenth.lean:31:0: 'ForbiddenFifteenth.AnalyticBridge.formDichotomy' does not depend on any axioms
+info: ForbiddenFifteenth.lean:32:0: 'ForbiddenFifteenth.AnalyticBridge.strictForm' does not depend on any axioms
+info: ForbiddenFifteenth.lean:33:0: 'ForbiddenFifteenth.AnalyticBridge.conclude' does not depend on any axioms
+info: ForbiddenFifteenth.lean:34:0: 'ForbiddenFifteenth.i9Theorem' does not depend on any axioms
+info: ForbiddenFifteenth.lean:35:0: 'ForbiddenFifteenth.int3Theorem' does not depend on any axioms
+Build completed successfully (11 jobs).
+$ lake env lean --run CheckInputs.lean
+I9 PASS: 9 sites, 10659 cases, 27 hole rows, minima and reserves
+Int3 PASS: 12 sites, 270062 cases, 36 hole rows, minima and reserves
+$ sh replay.sh
+Lean default kernel accepts the solution
+leanchecker accepted the export.
+Lean default kernel accepts the solution
+leanchecker-paranoid accepted the export.
+checked 394 declarations
+lean4lean accepted the export.
+nanoda_bin accepted the export.
+con-leche: stats: phases: parse 0.0s (index 0.0s), check 0.2s
+con-leche: stats: check pool: 0.230s wall, 8 workers, 400 records, busy 0.607s (32.9%); tail 0.193s after the last start, 8 busy then, 0.314s worker-time in it (20.3%)
+con-leche: accepted 394 declarations (--verified)
+con-leche accepted the export.
+con-ron: accepted 394 declarations (--verified)
+con-ron accepted the export.

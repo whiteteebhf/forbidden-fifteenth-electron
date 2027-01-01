@@ -1,0 +1,22 @@
+✔ [3/11] Built ForbiddenFifteenth.Data (2.3s)
+✔ [5/11] Built ForbiddenFifteenth.Finite (844ms)
+✔ [7/11] Built ForbiddenFifteenth.Bridge (664ms)
+ℹ [9/11] Built ForbiddenFifteenth (426ms)
+info: ForbiddenFifteenth.lean:22:0: 'ForbiddenFifteenth.geometrySizes' does not depend on any axioms
+info: ForbiddenFifteenth.lean:23:0: 'ForbiddenFifteenth.i9GeometryValid' does not depend on any axioms
+info: ForbiddenFifteenth.lean:24:0: 'ForbiddenFifteenth.int3GeometryValid' does not depend on any axioms
+info: ForbiddenFifteenth.lean:25:0: 'ForbiddenFifteenth.i9Prepared' does not depend on any axioms
+info: ForbiddenFifteenth.lean:26:0: 'ForbiddenFifteenth.int3Prepared' does not depend on any axioms
+info: ForbiddenFifteenth.lean:27:0: 'ForbiddenFifteenth.i9Reserves' does not depend on any axioms
+info: ForbiddenFifteenth.lean:28:0: 'ForbiddenFifteenth.int3Reserves' does not depend on any axioms
+info: ForbiddenFifteenth.lean:29:0: 'ForbiddenFifteenth.i9Values' does not depend on any axioms
+info: ForbiddenFifteenth.lean:30:0: 'ForbiddenFifteenth.int3Values' does not depend on any axioms
+info: ForbiddenFifteenth.lean:31:0: 'ForbiddenFifteenth.AnalyticBridge.formDichotomy' does not depend on any axioms
+info: ForbiddenFifteenth.lean:32:0: 'ForbiddenFifteenth.AnalyticBridge.strictForm' does not depend on any axioms
+info: ForbiddenFifteenth.lean:33:0: 'ForbiddenFifteenth.AnalyticBridge.conclude' does not depend on any axioms
+info: ForbiddenFifteenth.lean:34:0: 'ForbiddenFifteenth.i9Theorem' does not depend on any axioms
+info: ForbiddenFifteenth.lean:35:0: 'ForbiddenFifteenth.int3Theorem' does not depend on any axioms
+Build completed successfully (11 jobs).
+real 4.75
+user 1.97
+sys 1.46

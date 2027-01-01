@@ -1,0 +1,6 @@
+name = "forbiddenFifteenth"
+version = "1.0.0"
+defaultTargets = ["ForbiddenFifteenth"]
+
+[[lean_lib]]
+name = "ForbiddenFifteenth"

@@ -1,0 +1,7 @@
+.venv/
+.scratch/
+independent/out/
+__pycache__/
+*.py[cod]
+.controls-*/
+arb/.replay-*/

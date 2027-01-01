@@ -1,0 +1,14 @@
+test_coarse_grid_only (__main__.TestComparisons.test_coarse_grid_only) ... ok
+test_coordinate (__main__.TestComparisons.test_coordinate) ... ok
+test_illustrated_mask (__main__.TestComparisons.test_illustrated_mask) ... ok
+test_missing_sign (__main__.TestComparisons.test_missing_sign) ... ok
+test_nonconservative_moment_transfer (__main__.TestComparisons.test_nonconservative_moment_transfer) ... ok
+test_nonminimal_case (__main__.TestComparisons.test_nonminimal_case) ... ok
+test_one_unit_in_reserve (__main__.TestComparisons.test_one_unit_in_reserve) ... ok
+test_rounded_exterior_cost (__main__.TestComparisons.test_rounded_exterior_cost) ... ok
+test_tighter_trial_limit (__main__.TestComparisons.test_tighter_trial_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.744s
+
+OK

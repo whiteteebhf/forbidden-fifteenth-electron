@@ -1,0 +1,239 @@
+{
+ "title": "Referee clean-room check of Appendix A (Fable, mpmath.iv)",
+ "precision_bits": 256,
+ "window_exponents": [
+  -16,
+  12
+ ],
+ "python": "3.12.13",
+ "square_tail": [
+  "0.003259709174256987613150",
+  "0.003259709174256987613151"
+ ],
+ "trace_tail": [
+  "0.001220740378187201713444",
+  "0.001220740378187201713445"
+ ],
+ "method_S": [
+  {
+   "per_octave": 512,
+   "bins": 14336,
+   "I_sq": [
+    "0.515366037387518384",
+    "0.540353737840914258"
+   ],
+   "P_sq": [
+    "0.095148655626586144",
+    "0.137295213914407115"
+   ],
+   "norm_upper": "0.737301462778401957",
+   "exchange_upper": "0.138515954292594317",
+   "sum_upper": "0.875817417070996273",
+   "seconds": 9.3
+  },
+  {
+   "per_octave": 4096,
+   "bins": 114688,
+   "I_sq": [
+    "0.526300196239584716",
+    "0.529424687681164320"
+   ],
+   "P_sq": [
+    "0.113587585098040753",
+    "0.118858207883032834"
+   ],
+   "norm_upper": "0.729852311673684643",
+   "exchange_upper": "0.120078948261220036",
+   "sum_upper": "0.849931259934904678",
+   "seconds": 231.8
+  },
+  {
+   "per_octave": 16384,
+   "bins": 458752,
+   "I_sq": [
+    "0.527471904851913274",
+    "0.528253055299849014"
+   ],
+   "P_sq": [
+    "0.115564051966302597",
+    "0.116881769437875118"
+   ],
+   "norm_upper": "0.729049219514091519",
+   "exchange_upper": "0.118102509816062320",
+   "sum_upper": "0.847151729330153838",
+   "seconds": 959.9
+  }
+ ],
+ "best_S_per_octave": 16384,
+ "method_D": {
+  "per_octave": 64,
+  "bins": 1792,
+  "pairs": 1606528,
+  "I_sq": [
+   "0.505916034088873058",
+   "0.550752981622972661"
+  ],
+  "P_sq": [
+   "0.058798108939906420",
+   "0.173805499539112157"
+  ],
+  "norm_upper": "0.744320287777533073",
+  "exchange_upper": "0.175026239917299359",
+  "sum_upper": "0.919346527694832431",
+  "seconds": 48.6
+ },
+ "method_S_wide_window": {
+  "window_exponents": [
+   -24,
+   14
+  ],
+  "per_octave": 1024,
+  "bins": 38912,
+  "I_sq": [
+   "0.521615128421368865",
+   "0.534111331089347594"
+  ],
+  "P_sq": [
+   "0.105683398274022550",
+   "0.126761938513764584"
+  ],
+  "square_tail": [
+   "0.000767739407999405",
+   "0.000767739407999406"
+  ],
+  "trace_tail": [
+   "0.000004768372150465",
+   "0.000004768372150466"
+  ],
+  "I_total": [
+   "0.521615128421",
+   "0.534879070498"
+  ],
+  "P_total": [
+   "0.105678629901",
+   "0.126766706886"
+  ],
+  "norm_upper": "0.731354271538320203",
+  "exchange_upper": "0.126766706885915050",
+  "sum_upper": "0.858120978424235252",
+  "seconds": 56.8
+ },
+ "checks": [
+  {
+   "name": "square_tail < 0.003260",
+   "pass": true,
+   "detail": [
+    "0.003259709174",
+    "0.003259709175"
+   ]
+  },
+  {
+   "name": "trace_tail < 0.001221",
+   "pass": true,
+   "detail": [
+    "0.001220740378",
+    "0.001220740379"
+   ]
+  },
+  {
+   "name": "S[512] I_sq lower > 0 and P_sq lower > 0",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "S[512] norm + exchange < 1",
+   "pass": true,
+   "detail": "0.875817417070996273"
+  },
+  {
+   "name": "S[4096] I_sq lower > 0 and P_sq lower > 0",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "S[4096] norm + exchange < 1",
+   "pass": true,
+   "detail": "0.849931259934904678"
+  },
+  {
+   "name": "S[16384] I_sq lower > 0 and P_sq lower > 0",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "S[16384] norm + exchange < 1",
+   "pass": true,
+   "detail": "0.847151729330153838"
+  },
+  {
+   "name": "I on the square < 0.559854",
+   "pass": true,
+   "detail": [
+    "0.527471904",
+    "0.528253056"
+   ]
+  },
+  {
+   "name": "P on the square < 0.150150",
+   "pass": true,
+   "detail": [
+    "0.115564051",
+    "0.116881770"
+   ]
+  },
+  {
+   "name": "sqrt(I) incl. tails < 0.750409",
+   "pass": true,
+   "detail": "0.729049220"
+  },
+  {
+   "name": "P incl. tails < 0.151371",
+   "pass": true,
+   "detail": "0.118102510"
+  },
+  {
+   "name": "sqrt(I) + P < 0.903",
+   "pass": true,
+   "detail": "0.847151730"
+  },
+  {
+   "name": "D norm + exchange < 1",
+   "pass": true,
+   "detail": "0.919346527694832431"
+  },
+  {
+   "name": "D norm < 0.745",
+   "pass": true,
+   "detail": "0.744320287777533073"
+  },
+  {
+   "name": "D exchange < 0.178",
+   "pass": true,
+   "detail": "0.175026239917299359"
+  },
+  {
+   "name": "D sum < 0.923",
+   "pass": true,
+   "detail": "0.919346527694832431"
+  },
+  {
+   "name": "S and D enclosures of I_sq intersect",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "S and D enclosures of P_sq intersect",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "wide window: norm + exchange < 1",
+   "pass": true,
+   "detail": "0.858120978424235252"
+  }
+ ],
+ "checks_total": 20,
+ "checks_passed": 20,
+ "PASS": true,
+ "runtime_seconds": 1306.3
+}

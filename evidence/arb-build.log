@@ -1,0 +1,14 @@
+Python 3.12.13 python-flint 0.9.0 FLINT 3.6.0
+Appendix A: 14336 affine sign checks. Upper bound on norm + exchange: [0.9017789626850906395344336 +/- 2.26e-26]
+Atom: 55 block pairs, both paths passed. J = [4.18729459044667797031808336771666047e-11 +/- 3.32e-47] leakage <= [1.95739414131837959214045516430778055e-6 +/- 2.96e-42]
+data/cert_atom.json verified in 46.26 s
+I9 10659 cases and 27 hole bounds. Units per Ha 1000000000000 {'prior': 9901791494, 'inner': 27147825, 'pair': 46891293, 'single_coefficient': 344360554309, 'multiple': 3966675471}
+Rounded display {'prior_meV': '269.441473', 'inner_meV': '0.738730', 'pair_meV': '1.275977', 'multiple_meV': '107.938738', 'single_Ha': '0.344360554309/T'}
+data/cert_I9.json verified in 1.22 s
+Int3 270062 cases and 36 hole bounds. Units per Ha 1000000000 {'prior': 8698971, 'inner': 90891, 'pair': 91445, 'single_coefficient': 564415097, 'multiple': 1720473}
+Rounded display {'prior_meV': '236.711060', 'inner_meV': '2.473270', 'pair_meV': '2.488345', 'multiple_meV': '46.816455', 'single_Ha': '0.564415097/T'}
+data/cert_Int3.json verified in 14.15 s
+PASS  12 SHA-256 entries matched the reference byte for byte in 61.65 s.
+real 61.82
+user 55.11
+sys 0.63

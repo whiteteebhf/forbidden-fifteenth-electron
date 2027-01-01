@@ -1,0 +1,8 @@
+PASS  Kernel rejected an I9 pair below the minimum
+PASS  Kernel rejected an Int3 trial diameter equal to the spacing bound
+PASS  Kernel rejected a zero Int3 inner reserve
+PASS  Kernel rejected a one-unit overstatement of the I9 singleton floor
+PASS  Restored sources rebuilt, all fourteen named proofs axiom-free
+PASS  Reader reported duplicate cases key
+PASS  Reader reported below certified minimum
+PASS  Reader reported reserves.inner

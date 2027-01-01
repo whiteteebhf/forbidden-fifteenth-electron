@@ -1,0 +1,13 @@
+Comparing verifier outputs in verifiers/ against the manuscript.
+PASS  41 scalar overlaps, 64 exact comparisons, 16 directed transfers
+PASS  10,686 I9 rows, Int3 digest of 270,062 cases, 36 hole rows, 155 groups
+PASS  Theorem coordinates, 102 distances, 21 radii and geometry table
+PASS  Atomic quotient, residual, leakage, affinity, trial and transferred moment bounds
+PASS  Six case minima, six hole minima, signed energy bounds, ten reserves and displays
+PASS  Shell, mixed, screening and outer bounds, trial diagnostics and Int3 rounding lists
+PASS  Appendix A table, 14,336 signs, both direct grids and 20 independent tests
+PASS  Figure 1, I9 masks 31/287/508 and point-charge order, Int3 trial masks 127/4088
+PASS  Release cross-checks complete
+real 1.41
+user 1.31
+sys 0.07

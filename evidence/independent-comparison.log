@@ -1,0 +1,6 @@
+Archived and freshly extracted CPython 3.12.13, mpmath 1.4.1
+PASS  Byte-identical i9_rows.csv 8895b9c5514645b13c1e291b22e365cfe1bf6f1e870bcfee443d7a0805059051
+PASS  Byte-identical int3_groups.csv 3b0bcc1bba46e946f3ca04c6d4872ca130c8c3fe3dff1d2c2fdbce852b4ec0c2
+PASS  Identical mathematical data independent_certificate.json 5bc51b47347102507100ef8bb92b22ed569470510999ed4668c81d1879714575
+PASS  Identical mathematical data appendix_a_check.json b6f50198c85984fc8d87cdb83c6fb1f3cbe7b4d8ac67db77805de32780a2e3aa
+The canonical JSON comparison excludes only keys python, platform, seconds, runtime_seconds.

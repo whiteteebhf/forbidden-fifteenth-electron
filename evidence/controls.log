@@ -1,0 +1,16 @@
+PASS  Rejected disabled assertions (exit 1)
+PASS  Rejected disabled assertions on direct import of spectrum (exit 1)
+PASS  Rejected disabled assertions on direct import of bounds (exit 1)
+PASS  Rejected disabled assertions on direct import of atom_cert (exit 1)
+PASS  Rejected disabled assertions on direct import of cert_i9 (exit 1)
+PASS  Rejected disabled assertions on direct import of cert_int3 (exit 1)
+PASS  Rejected a changing trace sign (exit 1)
+PASS  Rejected an understated trace upper bound (exit 1)
+PASS  Rejected an altered independent input (exit 1)
+PASS  Rejected an altered Arb input (exit 1)
+PASS  Rejected an altered input with its digest repinned (exit 1)
+PASS  Rejected an altered reference manifest (exit 1)
+PASS  No failed replay replaced the certificates or manifest
+real 108.65
+user 99.77
+sys 1.32

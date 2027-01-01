@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "Please cite the preprint for the mathematical argument and this release for the verification code and certificates."
+type: software
+title: "Gaps in the Sequence of Bound Electron Numbers for Fixed Unit-Charge Protons"
+version: "1.0.0"
+date-released: 2026-12-31
+authors:
+  - family-names: Leach
+    given-names: Taylor
+    affiliation: Independent Researcher
+    email: tee@bhfmgmt.com
+license: MIT
+abstract: >-
+  Verification software and finite certificates for two fixed-proton
+  configurations with missing electron counts 15 and 20. The release
+  includes an independent interval implementation, a finite Lean 4
+  certificate kernel and the accompanying preprint. The manuscript and
+  its figures are licensed separately under CC BY 4.0.
+keywords:
+  - mathematical physics
+  - electron binding
+  - spectral theory
+  - Coulomb Hamiltonians
+  - interval arithmetic
+  - Lean 4
+preferred-citation:
+  type: unpublished
+  title: "Gaps in the Sequence of Bound Electron Numbers for Fixed Unit-Charge Protons"
+  authors:
+    - family-names: Leach
+      given-names: Taylor
+      affiliation: Independent Researcher
+      email: tee@bhfmgmt.com
+  year: 2026
+  month: 12
+  date-released: 2026-12-31
+  notes: "Preprint, December 31, 2026. Accompanied by verification package 1.0.0."
+  license: CC-BY-4.0

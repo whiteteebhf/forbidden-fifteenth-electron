@@ -1,0 +1,2590 @@
+% Self-contained source. Run tectonic -X compile --keep-logs main.tex.
+\documentclass[11pt,letterpaper,twoside]{article}
+\usepackage[margin=1in,headheight=14pt,headsep=17pt,footskip=28pt]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{enumitem,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\hypersetup{pdftitle={Gaps in the Sequence of Bound Electron Numbers for Fixed Unit-Charge Protons},
+  pdfauthor={Taylor Leach},pdfsubject={Mathematical physics, spectral theory of Coulomb Hamiltonians},
+  pdfkeywords={electron binding, ionization threshold, hydride ion, interval arithmetic}}
+\urlstyle{same}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\thepage}
+\fancyhead[CE]{\small\scshape Taylor Leach}
+\fancyhead[CO]{\small\scshape Gaps in the sequence of bound electron numbers}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{1.35em}
+\setlength{\emergencystretch}{1.8em}
+\setlength{\textfloatsep}{15pt plus 2pt minus 2pt}
+\setlength{\intextsep}{13pt plus 2pt minus 2pt}
+\setlist{leftmargin=1.8em,itemsep=3pt,topsep=4pt}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.76}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.72}
+\renewcommand{\arraystretch}{1.08}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ess}{\mathrm{ess}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\diff}{\mathop{}\!\mathrm d}
+\newcommand{\pos}[1]{\bigl(#1\bigr)_+}
+\newcommand{\hyd}{\mathrm H^-}
+\newcommand{\aff}{A_{\mathrm H}}
+\newcommand{\ic}{\mathrm{in}}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}}
+\newcommand{\axref}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\spinspace}{%
+ \bigwedge\nolimits^2 L^2(\R^3;\C^2)
+ =\bigl(L^2_{\mathrm{sym}}(\R^6)\otimes\C\chi_{\mathrm{singlet}}\bigr)
+ \oplus\bigl(L^2_{\mathrm{antisym}}(\R^6)\otimes\C^3_{\mathrm{triplet}}\bigr)}
+\definecolor{deep}{HTML}{164961}
+\definecolor{copper}{HTML}{A34A23}
+\definecolor{guide}{HTML}{BAC7CC}
+\definecolor{ink}{HTML}{202D34}
+\begin{document}
+\thispagestyle{plain}
+\pdfbookmark[1]{Gaps in the Sequence of Bound Electron Numbers}{front}
+\begin{center}
+  {\LARGE\bfseries Gaps in the Sequence of Bound Electron Numbers\\[3pt]
+    for Fixed Unit-Charge Protons\par}
+  \vspace{13pt}
+  {\large Taylor Leach\par}
+  \vspace{4pt}
+  {\small Independent Researcher\quad
+    \href{mailto:tee@bhfmgmt.com}{\texttt{tee@bhfmgmt.com}}\par}
+  \vspace{6pt}
+  December 31, 2026
+\end{center}
+\begin{abstract}
+We exhibit nine fixed protons for which the fermionic Coulomb Hamiltonian
+has a ground state with fourteen and with sixteen electrons, but none with
+fifteen. A second configuration of twelve protons binds nineteen and
+twenty-one electrons and misses twenty. In both examples \(E_N=E_{N-1}\)
+at the missing number \(N\), and the threshold is not an eigenvalue.
+The proof combines disjoint atomic trial states with a lower bound that
+allows all occupations, polarization and escape. When one electron is far
+away we retain the exact energy of the residual ion and a strictly positive
+remainder of order \(1/T\), where \(T\) is the largest electron radius.
+We give a direct proof of the hydride spectral count used in the argument.
+The finite estimates use exact arithmetic and interval enclosures, with
+independent implementations.
+\end{abstract}
+\noindent{\small\textbf{2020 Mathematics Subject Classification.}
+  Primary 81V55, 81Q10. Secondary 35P15, 65G20.\par}
+\noindent{\small\textbf{Keywords.} Coulomb Hamiltonians, electron binding, ionization threshold,
+hydride ion, interval arithmetic.\par}
+
+\section{The two configurations}\label{sec:theorems}
+
+If an ion can bind two more electrons, must it be able to bind just one
+more? We ask this question with the nuclear positions fixed and with every
+nuclear charge equal to one. Here binding means that the infimum of the
+energy is attained by a normalized vector. In the examples below the
+neighboring electron numbers bind strictly below their ionization
+thresholds. At the intervening number a minimizing sequence can send one electron
+to infinity. No normalized wave function realizes the infimum.
+
+In Hartree atomic units let \(M\) distinct protons occupy \(X_0,\ldots,X_{M-1}\)
+in \(\R^3\). On the spin-\(\tfrac12\) fermionic space put
+\[
+ \HH_n=\bigwedge\nolimits^n L^2(\R^3;\C^2),\qquad
+ H_n=-\frac12\sum_{\alpha=1}^n\Delta_\alpha
+ -\sum_{\alpha,i}\frac1{|x_\alpha-X_i|}
+ +\sum_{\alpha<\beta}\frac1{|x_\alpha-x_\beta|}.
+\]
+The wedge exchanges entire position-spin labels. We take \(H_0=E_0=0\),
+\(E_n=\inf\sigma(H_n)\) and \(Q(H_n)=\HH_n\cap H^1(\R^{3n};(\C^2)^{\otimes n})\).
+No total spin is fixed. Coordinates in both theorems are in bohr, listed
+in site order starting at zero.
+
+\begin{theorem}[I9]\label{thm:I9}
+For the nine coplanar protons at
+\[
+\begin{gathered}
+ (-93,0,0),\ (93,0,0),\ (-224,136,0),\ (224,136,0),\ (0,-235,0),\\
+ (-212,53,0),\ (212,53,0),\ (0,69,0),\ (0,-133,0),
+\end{gathered}
+\]
+one has
+\[
+ E_{14}<E_{13},\qquad E_{15}=E_{14},\qquad E_{16}<E_{14},
+ \qquad\ker(H_{15}-E_{15})=\{0\}.
+\]
+There are normalized ground states for \(14\) and \(16\) electrons.
+\end{theorem}
+
+\begin{theorem}[Int3]\label{thm:Int3}
+For the twelve protons at
+\[
+\begin{gathered}
+ (0,-146,-13),\ (174,9,18),\ (-174,9,18),\ (331,-110,-35),\\
+ (-331,-110,-35),\ (449,4,-64),\ (-449,4,-64),\ (145,-133,0),\\
+ (-145,-133,0),\ (318,33,-6),\ (-318,33,-6),\ (0,0,0),
+\end{gathered}
+\]
+one has
+\[
+ E_{19}<E_{18},\qquad E_{20}=E_{19},\qquad E_{21}<E_{19},
+ \qquad\ker(H_{20}-E_{20})=\{0\}.
+\]
+There are normalized ground states for \(19\) and \(21\) electrons.
+\end{theorem}
+
+\subsection{Mechanism and relation to convexity}\label{sec:picture}
+
+Each example gives a strict failure of convexity. Indeed \(2E_N-E_{N-1}-E_{N+1}=E_{N-1}-E_{N+1}>0\),
+but the strict inequality alone would allow a bound state at \(N\).
+Di Marino, Lewin and Nenna \cite{DLN} obtained a gap at three electrons
+for six nuclei of small fractional charge. For unit charges, Jiang and Liu
+\cite{JL} proved nonconvexity at three electrons for a planar arrangement
+of nine protons, with all three adjacent energies isolated. Their analysis
+of separated atoms and Paliwal's ten-proton construction \cite{Paliwal}
+motivate considering the other side of neutrality. We use different
+coordinates and work at two fixed, finite separations.
+
+Begin with one hydrogen atom at each center. Placing a second electron at
+each site of a set \(I\) gains the affinity \(\aff\) per hydride, at the
+cost of mutual Coulomb repulsion. The corresponding point-charge energies
+relative to neutral atoms are
+\[
+ \mathcal E_k=-k\aff+\min_{|I|=k}\sum_{\substack{i<j\\i,j\in I}}\frac1{d_{ij}},
+ \qquad d_{ij}=|X_i-X_j|.
+\]
+In I9, adding one electron to the best five-site arrangement raises this
+energy. Adding two allows both central hydrides to become neutral while
+four other sites acquire an extra electron. The seven-site arrangement
+then costs less than the five-site one. \Cref{fig:sites} illustrates this
+comparison. The proof below treats electrons in the whole of \(\R^3\),
+including configurations with no assignment of electrons to atoms.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,
+ site/.style={circle,minimum size=13pt,inner sep=0pt,line width=.75pt,
+   font=\footnotesize\sffamily\bfseries,draw=deep},
+ ion/.style={site,fill=deep,text=white}, atom/.style={site,fill=white,text=deep}]
+ \foreach \paneloffset/\nElec/\mask/\nHyd/\status in
+   {0/14/31/5/bound,5.42/15/287/6/unbound,10.84/16/508/7/bound}{
+   \begin{scope}[shift={(\paneloffset,0)},x=.0092cm,y=.0092cm]
+     \node[font=\normalsize] at (0,214) {\(n=\nElec\)\quad\textit{\status}};
+     \draw[guide,thin] (-246,0)--(246,0) (0,-256)--(0,166);
+     \draw[copper,line width=1.55pt] (-224,136)--(-212,53) (224,136)--(212,53);
+     \foreach \idx/\xc/\yc in {0/-93/0,1/93/0,2/-224/136,3/224/136,
+                 4/0/-235,5/-212/53,6/212/53,7/0/69,8/0/-133}{
+       \pgfmathtruncatemacro{\flag}{mod(floor(\mask/(2^\idx)),2)}
+       \ifnum\flag=1 \node[ion] at (\xc,\yc) {\idx};
+       \else \node[atom] at (\xc,\yc) {\idx};\fi
+     }
+     \node at (0,-307) {\(\nHyd\) hydrides\enspace (mask \(\mask\))};
+   \end{scope}
+ }
+ \draw[guide,thin] (2.71,1.95)--(2.71,-2.95) (8.13,1.95)--(8.13,-2.95);
+ \begin{scope}[shift={(0,-3.53)}]
+   \node[ion,minimum size=10pt] at (-1.88,0) {};
+   \node[right] at (-1.65,0) {\(\hyd\)};
+   \node[atom,minimum size=10pt] at (-.30,0) {};
+   \node[right] at (-.07,0) {\(\mathrm H\)};
+   \draw[copper,line width=1.55pt] (1.32,0)--(2.05,0);
+   \node[right] at (2.13,0) {\(d_{\min}=\sqrt{7033}\simeq83.86\) bohr};
+   \draw[ink,line width=.6pt] (9.71,0)--(10.63,0)
+      (9.71,-.055)--(9.71,.055) (10.63,-.055)--(10.63,.055);
+   \node[right] at (10.72,0) {100 bohr};
+ \end{scope}
+\end{tikzpicture}
+\caption{I9 at a common scale. Numbers label the coordinates in
+\cref{thm:I9}. Filled sites minimize the point-charge energy at each
+cardinality. The middle panel shows a competing localized arrangement.
+At fifteen electrons a minimizing sequence can lose one electron at infinity. The two
+highlighted pairs realize the minimum spacing.}\label{fig:sites}
+\end{figure}
+
+\subsection{Notation and proof strategy}\label{sec:guide}
+
+Let \(N\) be the missing count. Add the nuclear repulsion and \(M/2\)
+to every energy so that \(M\) neutral hydrogen atoms have limiting energy
+zero at infinite separation. Write
+\[
+ U_{\rm nuc}=\sum_{i<j}d_{ij}^{-1},\qquad
+ F_n=H_n+U_{\rm nuc}+M/2,\qquad f_n=E_n+U_{\rm nuc}+M/2.
+\]
+The shift cancels in comparisons. Form bounds scale with the squared norm.
+Terminating decimals in estimates are exact unless marked otherwise.
+\begin{table}[htbp]
+\centering\small
+\caption{Notation used across sections. Local integration variables are
+specified where they occur.}\label{tab:notation}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+\(M,n,N,k\) & Proton count, electron count, missing count, \(k=n-M\) \\
+\(h_m,e_m,\aff\) & Atomic operator, its infimum and \(\aff=-1/2-e_2\) \\
+\(\phi,\psi,P_i,Q_i\) & Exact hydride, trial hydride, site ground and complementary projections\\
+\(a,R\,;\ a',R'\) & Interior and exterior radii for site localization and trial cutoffs\\
+\(m_i,q_i,t,\nu\) & Site occupation, excess \(m_i-1\), exterior count and near flag\\
+\(w,\mathcal N_i,p_i\) & Cost per annular electron, shell count, ground tail bound\\
+\(I_{ij},K_{ij},k_{ij}\) & Pair interaction, mixed multiplier and its ground-product bound\\
+\(T,D,K_{\rm out}\) & Maximum radius, switching radius and outer kinetic constant\\
+\(L_j,U_j,S\) & Shifted lower and upper bounds and integer units per Hartree\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{table}[htbp]
+\centering\small
+\caption{Geometric and arithmetic parameters. Lengths are in bohr.}\label{tab:scales}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Parameter & I9 & Int3\\
+\midrule
+\(M,N\) & \(9,15\) & \(12,20\)\\
+Minimum \(d_{ij}^2\) & \(7033\) & \(21329\)\\
+Spacing lower bound \(d_0\) & \(83.8\) & \(146\)\\
+Radius bound \(r_0\) for the nuclei & \(263\) & \(457\)\\
+Site cutoffs \(a,R\) & \(19,38\) & \(24,46\)\\
+Trial cutoffs \(a',R'\) & \(30,41\) & \(40,60\)\\
+Overall switch \(D\) & \(11000\) & \(13000\)\\
+Mixed term weight \(\tau\) & \(24\) & \(23\)\\
+Units per Hartree \(S\) & \(10^{12}\) & \(10^9\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\Cref{tab:notation,tab:scales} collect notation and parameters. Direct
+squaring gives \(2R,2R'<d_0\) and \(|X_i|\le r_0\). Atomic estimates
+give trials at \(N-1,N+1\), global lower bounds at \(N-2,N-1\) and
+an inner bound for \(T\le2D\) at \(N\). A minimum-radius localization
+saves one shell cost in I9. Int3 pays the full cost.
+\Cref{sec:finite} gives the finite comparisons and \cref{sec:escape}
+treats all escape channels. The conclusions concern clamped nuclei.
+We make no assertion about stability under nuclear motion or resonance lifetimes.
+
+\section{Forms and atomic spectra}\label{sec:forms}
+
+\subsection{Coulomb forms and the localization identity}\label{sec:ims}
+
+Expanding \(\int|\nabla v+xv/(2|x|^2)|^2\ge0\) in three dimensions
+and integrating by parts gives Hardy's inequality
+\(\int |v|^2/|x|^2\le4\int|\nabla v|^2\). One may first avoid the origin.
+For a smooth compactly supported vector the cost in squared gradient of
+removing a ball of radius \(\delta\) by a cutoff with gradient
+\(O(\delta^{-1})\) is \(O(\delta)\). Density then gives the inequality
+on \(H^1\). Translation, passage to relative coordinates and Fubini apply
+it to every collision. Thus the potential maps \(H^1\) continuously into
+\(L^2\). Cauchy--Schwarz and Young's inequality give relative form bound
+zero with respect to the kinetic energy. The form is closed and bounded
+below, and its norm after a shift is equivalent to the \(H^1\) norm.
+Fourier interpolation gives
+\(\norm{\nabla v}_2\le\eta\norm{\Delta v}_2+C_\eta\norm v_2\) for every
+\(\eta>0\), so the relative operator bound is also zero. The self-adjoint
+perturbation theorem gives domain \(H^2\) in the stated sector. Smooth
+compactly supported vectors are an operator and form core, also after
+antisymmetrization since permutations commute with the operator.
+
+We use \(q_H[v]\) for the quadratic form, with the spin sum understood.
+For real bounded Lipschitz multipliers satisfying \(\sum_j\chi_j^2=1\),
+the IMS localization identity reads
+\begin{equation}\label{eq:ims}
+ q_H[v]=\sum_j q_H[\chi_jv]
+        -\frac12\int\sum_j|\nabla\chi_j|^2 |v|^2.
+\end{equation}
+For a finite family, the weak product rule follows by mollifying the
+multipliers, using convergence of the gradients at Lebesgue points and a
+uniform Lipschitz bound, then approximating \(v\) in \(H^1\).
+For the original functions \(\sum_j\chi_j\nabla\chi_j=0\) almost
+everywhere. Expansion of the kinetic squares cancels the cross terms and
+the potential terms sum exactly. We apply \eqref{eq:ims} on the full
+labeled space and use the surviving symmetries of each term. A loss
+density may be subtracted in every component since
+\(\sum_j|\chi_jv|^2=|v|^2\).
+
+Two radii occur repeatedly. The minimum local radius
+\(s_*=\min_\alpha |y_\alpha|\) and \(T=\max_\alpha|x_\alpha|\) are
+1-Lipschitz for the joint Euclidean metric. Rademacher's theorem applies.
+Ties and zero radii are null sets by Fubini. Elsewhere only the
+extremizing label contributes, with a radial unit gradient. Hence
+\(|\nabla s_*|=|\nabla T|=1\) almost everywhere, and piecewise linear
+angles of these radii have the stated slope bounds. No second derivative
+on tie surfaces is needed.
+
+\subsection{The fixed-nuclei threshold with spin}\label{sec:hvz}
+
+We use the direct proof below for our Hilbert spaces. For the Hunziker--van Winter--Zhislin (HVZ) threshold with
+fermionic statistics, internal degrees of freedom and clamped Coulomb
+centers, see Lewin \cite[Theorem~2.1, Remark~2.6 and Example~2.7]{Lewin}.
+The pair potential is nonnegative. Each Coulomb kernel splits at unit
+radius into an \(L^2\) part and a bounded part vanishing at infinity.
+For the unrestricted atomic problem see Teschl
+\cite[Theorem~11.2]{Teschl}, and for the general cluster theorem see
+Simon \cite[Theorem~11.8]{Simon}.
+
+\begin{proposition}\label{prop:hvz}
+For \(n\ge1\), \(\sigma_{\ess}(H_n)=[E_{n-1},\infty)\).
+In particular \(E_n\le E_{n-1}\), and a strict inequality gives a
+normalized ground eigenfunction. The same assertion holds on the
+unrestricted spatial spaces with their own infima.
+\end{proposition}
+\begin{proof}
+For \(\lambda\ge0\) use the spectral theorem and the operator core to
+choose normalized smooth compactly supported vectors with residual
+for \(H_{n-1}-E_{n-1}\) tending to zero. For \(n=1\) use the scalar
+\(1\). Add the normalized packet
+\[
+ L^{-3/2}\eta((x-z)/L)\ee^{ip\cdot x}\xi,\qquad |p|^2/2=\lambda,
+\]
+where \(\eta\) is smooth of unit norm, supported in the unit ball, and
+\(\xi\) is a unit spinor. As \(L\to\infty\), choose \(z\) so that the
+packet support recedes from the nuclei, the origin and every coordinate
+projection of the old support. Differentiation gives a free residual
+\(O(L^{-1}+L^{-2})\), and all new potentials go uniformly to zero on the
+product support. Insert the packet in each of the \(n\) slots with
+alternating signs and divide by \(\sqrt n\). The supports are disjoint,
+so the vector is normalized and fermionic, and its residual tends to
+zero. It is weakly null because some label leaves every compact set.
+Weyl's criterion gives the inclusion of the half-line. The single product
+suffices without symmetry.
+
+Conversely, a normalized singular Weyl sequence at a finite essential
+spectral point is bounded in \(H^1\) by the form bound. For \(L>2r_0\)
+let \((\chi_0,\rho)\) be the cosine and sine of an angle increasing
+linearly from \(0\) to \(\pi/2\) on \(2L\le T\le3L\), extended constantly
+outside. Let \(\kappa_i\) increase linearly from zero to one on
+\(L\le|x_i|\le2L\), also with constant extensions. Put
+\[
+ \chi_i=\rho \kappa_i/\max\bigl(1,(\textstyle\sum_j \kappa_j^2)^{1/2}\bigr),
+ \qquad 1\le i\le n .
+\]
+Where \(\rho\ne0\) at least one \(\kappa_i=1\). This is a partition of
+squares with \(\chi_0\), and gradients are bounded by \(C_n/L\).
+Each marked component is antisymmetric in the other labels and has
+\(|x_i|\ge L\). Slice at label \(i\), keep the residual form, drop the
+marked kinetic energy and its repulsions, and bound its attraction by
+\(-M/(L-r_0)\). This gives \(E_{n-1}-M/(L-r_0)\) there.
+The mass of \(\chi_0\) tends to zero by local Rellich compactness and weak
+convergence. Use \(E_n\) on this symmetric cutoff in \eqref{eq:ims},
+take the sequence limit and then let \(L\to\infty\). This gives the reverse
+inclusion. Below the essential spectrum a spectral bottom is a discrete
+eigenvalue.
+\end{proof}
+
+\subsection{One fixed nucleus}\label{sec:lieb}
+
+Let \(h_m\) be the atomic operator at a single proton at the origin and
+\(e_m\) its fermionic infimum. Then \(e_0=0\), \(e_1=-1/2\) and
+\begin{equation}\label{eq:ionization}
+ e_m=e_2\qquad (m\ge3).
+\end{equation}
+We recall the argument for Lieb's ionization bound \cite{Lieb}.
+Suppose that an atom of nuclear charge \(Z>0\) has a normalized ground
+eigenfunction \(v\) at count \(m\ge2\). With \(r_i=|x_i|\) and
+\(\omega_L(r)=Lr/(L+r)\), test the weak equation against \(\omega_L(r_i)v\).
+This is allowed since projecting the test vector onto the original
+symmetry sector gives the same pairing. For \(\omega_i=\omega_L(r_i)\),
+\[
+ \operatorname{Re}\av{\nabla_i(\omega_i v),\nabla_i v}
+ =\norm{\nabla_i(\sqrt{\omega_i}\,v)}^2
+      -\int\frac{|\nabla_i\omega_i|^2}{4\omega_i}|v|^2\ge0
+\]
+by Hardy's inequality and \(|\omega_i'|/\omega_i\le1/r_i\). The identity extends
+from functions away from zero by cutoff approximation, since \(\omega_i\)
+is bounded and \(|\nabla_i\sqrt{\omega_i}|\le\sqrt{\omega_i}/(2r_i)\).
+The residual atom minus the full ground energy contributes
+nonnegatively by slicing and \cref{prop:hvz}, whose proof also applies
+at charge \(Z\). Summing the tests and using \(\omega_L(r)/r\le1\) yields
+\[
+ mZ\ \ge\ \sum_{i<j}\int\frac{\omega_L(r_i)+\omega_L(r_j)}{|x_i-x_j|}|v|^2
+ \ \longrightarrow\ \sum_{i<j}\int\frac{r_i+r_j}{|x_i-x_j|}|v|^2
+ >\binom m2 .
+\]
+The limit is monotone. Equality in the triangle inequality occurs on
+a null set for each pair. Thus \(m<2Z+1\). At \(Z=1\), no \(m\ge3\)
+can give a strict drop by \cref{prop:hvz}. Induction proves
+\eqref{eq:ionization} without any gap assumption for these atoms.
+
+\subsection{Hydrogen and the hydride spectral gap}\label{sec:hydride}
+
+For one electron at charge \(Z\), multiplication of the radial part
+by \(r\) gives the half-line operator
+\(-\tfrac12\partial_r^2+\ell(\ell+1)/(2r^2)-Z/r\) with zero trace
+at the origin. Its bottom is \(-Z^2/[2(\ell+1)^2]\).
+Indeed \(v_\ell=r^{\ell+1}\ee^{-Zr/(\ell+1)}\) is a positive eigenfunction
+there. Subtracting its eigenvalue gives
+\(\tfrac12\int v_\ell^2 |(u/v_\ell)'|^2\) on compactly supported
+test functions by parts, and nonnegativity extends by density.
+For \(\ell=0\) the solution \(r(2-Zr)\ee^{-Zr/2}\) at \(-Z^2/8\)
+has exactly one interior zero, \(2/Z\). On the codimension-one
+subspace \(u(2/Z)=0\), use the same positive-solution argument on each
+side, reversing sign on the second interval. Trace continuity and
+approximation on the two intervals justify the split. The min--max
+principle gives the next energy \(-Z^2/8\).
+At \(Z=1\) the spatial ground orbital is
+\(a_0(x)=\pi^{-1/2}\ee^{-|x|}\), with gap \(3/8\) above the spin doublet.
+
+\begin{proposition}\label{prop:hydride}
+The spectrum of \(h_2\) below \(-1/2\) consists of one simple eigenvalue
+\(e_2\). For its normalized singlet \(\phi\) and
+\(P_{\hyd}=|\phi\rangle\langle\phi|\),
+\begin{equation}\label{eq:gap}
+ h_2-e_2\ge\aff(1-P_{\hyd}),\qquad \aff=-1/2-e_2>0 .
+\end{equation}
+\end{proposition}
+\begin{proof}
+The count used here rests on \cref{sec:appendixA}, which proves that
+the unrestricted spatial projection below \(-1/2\) has rank at most
+one. The spatial trial of \cref{sec:atom} is symmetric in the electrons
+and depends only on \(|x_1|,|x_2|,|x_1-x_2|\). Exchange, common rotations
+and inversion therefore fix it. Its quotient \(\mu<-1/2\) follows from
+the norm and energy integrals alone. On the complementary subspace
+the operator is at least \(-1/2\), so the projection cannot annihilate
+the trial and has rank one. It commutes with all three symmetries.
+Thus the projected trial is a nonzero symmetric, rotation-invariant,
+even eigenfunction spanning its range. The spin decomposition is
+\[
+ \spinspace .
+\]
+The spatially symmetric state pairs only with the antisymmetric singlet,
+while the three triplet spin components require spatial antisymmetry.
+This proves multiplicity one. The spectral theorem yields \eqref{eq:gap}.
+The residual estimates below play no role in proving existence.
+\end{proof}
+
+Hill established the hydride count in 1977 \cite{HillLetter,HillFull}.
+We cite these papers for historical credit. At infinite nuclear mass,
+\cref{sec:appendixA} rules out the second subthreshold singlet predicted
+by the numerical analytic continuation of Turbiner, Lopez Vieyra and Olivares
+Pil\'on \cite{Turbiner}. The count concerns the lowest continuum threshold.
+In particular it makes no assertion about embedded levels. For example,
+in a channel of total orbital momentum \(J_{\rm orb}\) and parity
+\(-(-1)^{J_{\rm orb}}\), the rules
+\(|\ell_1-\ell_2|\le J_{\rm orb}\le\ell_1+\ell_2\) and
+\(\ell_1+\ell_2+J_{\rm orb}\) odd force both \(\ell_i\ge1\).
+The noninteracting form alone is then at least \(-1/4>-1/2\).
+
+\section{Certified estimates for the hydride}\label{sec:atom}
+
+We need quantitative information about the exact hydride ground state
+even though only a trial vector is given explicitly. The argument has
+two independent inputs. The quotient of the trial lies below \(-1/2\),
+and \cref{sec:appendixA} excludes a second level there. A weighted
+residual then transfers the trial estimates to the exact state.
+
+\subsection{An integer witness in the operator domain}\label{sec:witness}
+
+In this section write \(r=|x_1|,\ s=|x_2|,\ u=|x_1-x_2|\). Use the
+perimetric coordinates
+\[
+ x=(s+u-r)/2,\qquad y=(r+u-s)/2,\qquad z=(r+s-u)/2.
+\]
+Thus \(r=y+z,\ s=x+z,\ u=x+y\), and the triangle inequalities give
+the positive octant up to its boundary. The absolute Jacobian from
+\((x,y,z)\) to \((r,s,u)\) is two. The direction of \(x_1\) and the
+azimuth of \(x_2\) integrate to \(8\pi^2\), and
+\(|\dd\cos\theta|=u\dd u/(rs)\). Rotation-invariant integrands have measure
+\[
+  8\pi^2rsu\dd r\dd s\dd u=16\pi^2\omega\dd x\dd y\dd z,\qquad
+  \omega=rsu.
+\]
+The common constant cancels in quotients.
+
+The file \file{data/trial.json} in the Arb suite specifies five
+successive lists of integer coefficients. The rate triples
+\((100\alpha,100\beta,100\gamma)\) and degree caps \(d\) are
+\[
+ (100,24,0;11),\quad (110,64,0;10),\quad (220,195,0;6),\quad
+ (600,550,0;5),\quad (1700,1500,0;3).
+\]
+Order \(x^iy^jz^k\) first by increasing \(i+j+k\le d\), then by
+increasing \(i\), then \(j\). The five lengths \(\binom{d+3}{3}\)
+sum to \(364+286+84+56+20=810\). Multiply each polynomial by
+\(\ee^{-\alpha r-\beta s-\gamma u}\) and add its exchange
+\((x,y,\alpha,\beta)\mapsto(y,x,\beta,\alpha)\). Normalize the sum
+of the ten blocks and attach the singlet spinor to obtain \(\psi\).
+The computed squared norm is positive. The fit metadata plays no role.
+
+Each block and its first derivatives are bounded by a polynomial
+in \(r+s\) times \(C\ee^{-c(r+s)}\), \(c>0\). Away from collisions
+its Cartesian second derivatives admit the same bound multiplied
+by \(1+r^{-1}+s^{-1}+u^{-1}\), by the Hessian of the Euclidean norm.
+These bounds are square integrable by local three-dimensional radial
+integration in the singular variable and exponential decay in the other.
+They give the distributional derivatives as well. On a compact set
+insert cutoffs around the three collision planes of codimension three.
+Their first derivatives are \(O(\delta^{-1})\) on tubes of volume
+\(O(\delta^3)\). In either integration by parts the errors tend to zero
+since the block and its first derivatives are bounded there. Products
+of cutoffs also handle intersections. Hence \(\psi\in H^2\), as needed
+for the operator residual.
+
+\subsection{A weighted residual and leakage}\label{sec:residual}
+
+Set \(h=h_2,\ T_2=-(\Delta_1+\Delta_2)/2,\ b_*=0.527751016544377\).
+This last constant is simply a rational shift. Define
+\[
+ \mu=\av{\psi,h\psi},\qquad
+ W_*=\frac1{rs}+\frac1{ru}+\frac1{su}=\frac{r+s+u}{\omega},\qquad
+ J_*=\norm{W_*^{-1/2}(h+b_*)\psi}^2 .
+\]
+On the form domain,
+\begin{equation}\label{eq:hardy}
+ W_*\le r^{-2}+s^{-2}+u^{-2}\le12T_2\le24(h+2).
+\end{equation}
+The first inequality follows by pairing inverse distances with
+\(2ab\le a^2+b^2\). The first two squares cost at most \(8T_2\)
+by Hardy. In midpoint and difference coordinates
+\(X=(x_1+x_2)/2,\ v=x_1-x_2\), one has
+\(T_2=-\Delta_X/4-\Delta_v\), so \(u^{-2}\) costs at most \(4T_2\).
+Finally \(T_2/2-1/r-1/s\ge-2\) by hydrogen scaling, and repulsion
+is nonnegative. Dropping repulsion also gives \(h\ge-1\).
+
+Write \(H_*=h+2\ge1\). For \(\norm{W_*^{-1/2}f}<\infty\),
+\[
+ |\av{f,v}|^2
+ \le\norm{W_*^{-1/2}f}^2\norm{W_*^{1/2}v}^2
+ \le24\norm{W_*^{-1/2}f}^2\av{v,H_*v}.
+\]
+The supremum of the left side divided by \(\av{v,H_*v}\) is
+\(\norm{H_*^{-1/2}f}^2\), since \(H_*^{1/2}\) maps its domain onto
+the Hilbert space. This proves the inverse comparison even where
+\(W_*\) approaches zero. For \(f=(h+b_*)\psi\) the weighted norm is
+finite by the preceding bounds and exponential decay. The triangle
+inequality and \(\norm{H_*^{-1/2}}\le1\) give
+\[
+ \norm{H_*^{-1/2}(h-\mu)\psi}^2\le R_*=
+   \left(\sqrt{24J_*}+|\mu+b_*|\right)^2 .
+\]
+
+Put \(g_*=-1/2-\mu>0\). For the spectral probability measure of \(\psi\)
+the mean of \((\lambda-\mu)^2/(\lambda+2)\) is at most \(R_*\).
+On \(\lambda\ge-1/2\) this function increases since the derivative has
+the sign of \((\lambda-\mu)(\lambda+4+\mu)\). Thus its minimum there is
+\(2g_*^2/3\). Using \eqref{eq:gap} yields
+\[
+ 1-|\av{\phi,\psi}|^2\le\epsilon=\frac{3R_*}{2g_*^2}.
+\]
+The mean of \(\lambda-\mu\) is zero, so its positive part integrates to
+\((\mu-e_2)|\av{\phi,\psi}|^2\). On the upper spectrum
+\((\lambda+2)/(\lambda-\mu)\) decreases and is at most \(3/(2g_*)\).
+Consequently, for the certified \(\epsilon<1\),
+\begin{equation}\label{eq:err}
+ 0\le\mu-e_2\le\frac{3R_*}{2g_*(1-\epsilon)}.
+\end{equation}
+For a bounded positive operator \(B\), split \(\phi\) along \(\psi\)
+and an orthogonal remainder of norm at most \(\sqrt\epsilon\).
+Applying \(B^{1/2}\) and the triangle inequality gives
+\begin{equation}\label{eq:transfer}
+ \av{B}_\phi\le
+ \left(\sqrt{\av B_\psi}+\sqrt{\epsilon\norm B}\right)^2 .
+\end{equation}
+
+\subsection{Two polynomial representations}\label{sec:polys}
+
+Write a block as \(P\ee^{-p\cdot\xi}\), with \(\xi=(x,y,z)\) and
+\(p=(\beta+\gamma,\alpha+\gamma,\alpha+\beta)\). Set
+\(V=rs-ru-su\), the potential multiplied by \(\omega\).
+In the first representation the derivatives after removing the
+exponential are
+\[
+\begin{aligned}
+ D_r&=(-\partial_x+\partial_y+\partial_z)/2-\alpha,\\
+ D_s&=(\partial_x-\partial_y+\partial_z)/2-\beta,\\
+ D_u&=(\partial_x+\partial_y-\partial_z)/2-\gamma.
+\end{aligned}
+\]
+The squared lengths of the Cartesian gradients of \(r,s,u\) are
+\(1,1,2\). The \(rs\) inner product vanishes and the other products
+are \((r^2+u^2-s^2)/(2ru)\) and \((s^2+u^2-r^2)/(2su)\) by the
+cosine law. The Laplacians are \(2/r,2/s,4/u\). Hence applying
+\(\omega h\) and stripping the exponential gives the polynomial
+\begin{equation}\label{eq:polyA}
+\begin{aligned}
+ \mathcal L(P)={}&-\tfrac12\omega(D_r^2+D_s^2+2D_u^2)P
+       -suD_rP-ruD_sP-2rsD_uP+VP\\
+ &-\tfrac12s(r^2+u^2-s^2)D_rD_uP
+       -\tfrac12r(s^2+u^2-r^2)D_sD_uP .
+\end{aligned}
+\end{equation}
+The first implementation computes \(20000\mathcal L\) by integer
+arithmetic, encoding monomials by the single power \(i+32j+32^2k\).
+It decodes the exponents before differentiation. Intermediate products
+have total degree at most \(\max(2\cdot11+3+4,2(11+3))=29<32\),
+so no digit carry can identify distinct monomials.
+
+For a second representation let \(\mathsf C\) have diagonal entries
+\(-1\) and other entries \(1\). Define
+\[
+ \mathsf G=2\omega\operatorname{Gram}(\nabla r,\nabla s,\nabla u)
+ =\begin{pmatrix}
+ 2\omega&0&s(r^2+u^2-s^2)\\
+ 0&2\omega&r(s^2+u^2-r^2)\\
+ s(r^2+u^2-s^2)&r(s^2+u^2-r^2)&4\omega
+ \end{pmatrix}.
+\]
+Since \(\xi=\mathsf C(r,s,u)^t/2\) in column notation,
+\(\mathsf M=\mathsf C\mathsf G\mathsf C^t
+=8\omega\operatorname{Gram}(\nabla\xi_i)\).
+Multiplying the kinetic form on invariant functions by \(16\), after
+removing the common measure constant, gives
+\(\int(\nabla_\xi\bar f)^t\mathsf M\nabla_\xi g\dd\xi\). Thus
+\begin{equation}\label{eq:polyB}
+ 16\omega h=-\sum_{i,j}\partial_i(\mathsf M_{ij}\partial_j\,\cdot\,)+16V .
+\end{equation}
+Substitution at \(\xi_i=0\) shows that each normal entry
+\(\mathsf M_{ij}\) is divisible by \(\xi_i\), also checked algebraically.
+The flux is zero on the faces and vanishes at infinity by exponential
+decay, which justifies integration by parts on truncated octants
+followed by passage to the limit.
+
+In the genuine three-variable polynomial ring let \(D'_i=100\partial_i-100p_i\).
+Then \(160000\mathcal L(P)=-\sum_{i,j}D'_i(\mathsf M_{ij}D'_jP)+160000VP\).
+For a pair of blocks \(P,Q\) the form numerator at this scale is
+\((D'P)^t\mathsf M(D'Q)+160000VPQ\), using each block's own rates.
+For all 55 unordered pairs its integral agrees over the rationals with
+both differentiated directions. The two constructions also agree
+coefficient by coefficient on the ten polynomials, their rates and
+\(10^{15}(\mathcal L(P)+b_*\omega P)\).
+
+\subsection{Exact integrals and enclosed elementary functions}\label{sec:integrals}
+
+Use the sum of the rates in a product. Weight a diagonal block pair by
+one and an off-diagonal pair by two. The norm and energy polynomials
+are \(\omega PQ\) and \(P\mathcal L(Q)\). Divide the observables by
+the summed norm. A monomial with exponents \(i_\nu\) contributes
+\(\prod_{\nu=1}^3 i_\nu!/p_\nu^{i_\nu+1}\) at the summed rate \(p\),
+by integration by parts in each coordinate. The moment multipliers
+are \(r^2+s^2\), \(r^4+s^4\) and \(2r^2+2s^2-u^2\), the last being
+\(|x_1+x_2|^2\).
+
+For \(J_*\) the measure contributes \(\omega\), the inverse weight
+\(\omega/(r+s+u)\), and each residual a factor \(1/\omega\). The
+resulting integrand before the exponential is
+\[
+ \frac{[\mathcal L(P)+b_*\omega P][\mathcal L(Q)+b_*\omega Q]}
+ {2(x+y+z)} .
+\]
+After extracting \(1/2\) and the monomial factorials, the Laplace identity
+for the reciprocal of a sum yields
+\begin{equation}\label{eq:poles}
+ \int_0^\infty \prod_\nu(v+p_\nu)^{-n_\nu}\dd v,\qquad n_\nu=i_\nu+1 .
+\end{equation}
+Tonelli applies to each unsigned monomial, and the finite signed sum is
+absolutely integrable. Merge coincident rates by adding orders.
+
+\paragraph{Divided differences and boundary recurrences.}
+For distinct rates \(a_1<a_2\) subtract the integrand with order lowered
+at \(a_1\) from that with order lowered at \(a_2\). The difference equals
+\(a_2-a_1\) times the original integrand. Delete zero orders and recurse
+while the total order exceeds two and at least two poles remain.
+Two simple poles give \(\log(a_2/a_1)/(a_2-a_1)\), and a single pole
+of order \(n>1\) gives \(a_1^{1-n}/(n-1)\). No lone simple pole occurs.
+
+For the count beyond \(t\), exchange symmetry of the summed state allows
+the multiplier \(2\one_{\{y+z>t\}}\). The weighted count adds
+\((y+z)^2\). After integrating \(x\), let \(q,p\) denote the \(y,z\)
+rates, with \(0<q<p\) since every \(\gamma=0\). Define
+\[
+\begin{aligned}
+ \mathsf T_{jk}&=\int_{\substack{y,z\ge0\\y+z>t}}
+          y^jz^k\ee^{-qy-pz}\dd y\dd z,\qquad
+ \mathsf B_j=\int_t^\infty y^j\ee^{-qy}\dd y,\\
+ \mathsf D_{jk}&=\int_0^t y^j(t-y)^k\ee^{-qy-p(t-y)}\dd y .
+\end{aligned}
+\]
+Integration by parts in \(z\) from \((t-y)_+\) gives
+\(p\mathsf T_{j0}=\mathsf B_j+\mathsf D_{j0}\) and
+\(p\mathsf T_{jk}=k\mathsf T_{j,k-1}+\mathsf D_{jk}\) for \(k\ge1\).
+Integrating the edge with \(k=0\) by parts and extracting \(t-y\)
+for \(k\ge1\) gives
+\[
+\begin{aligned}
+ q\mathsf B_0&=\ee^{-qt},&
+ q\mathsf B_j&=t^j\ee^{-qt}+j\mathsf B_{j-1} &&(j\ge1),\\
+ (q-p)\mathsf D_{00}&=\ee^{-pt}-\ee^{-qt},&
+ (q-p)\mathsf D_{j0}&=j\mathsf D_{j-1,0}-t^j\ee^{-qt} &&(j\ge1),\\
+ &&\mathsf D_{jk}&=t\mathsf D_{j,k-1}-\mathsf D_{j+1,k-1} &&(k\ge1).
+\end{aligned}
+\]
+Symmetry in the two blocks justifies the pair weights even though an
+individual block need not be invariant under electron exchange.
+
+\paragraph{Partial fractions.}
+At a pole \(-p\) of order \(d\), the coefficient of \((v+p)^{-h}\)
+in \eqref{eq:poles} is the coefficient of \(t^{d-h}\) in
+\(\prod_{q\ne p}(q-p+t)^{-n_q}\). The degree-\(j\) coefficient of
+one factor is
+\((-1)^j\binom{n_q+j-1}{j}(q-p)^{-n_q-j}\).
+Finite Taylor products give every principal part. The difference
+from the original rational function has no poles and vanishes at
+infinity. Orders \(h>1\) integrate to \(p^{1-h}/(h-1)\).
+The simple-pole coefficients sum to zero by decay at infinity, an exact
+rational check. Their contribution is the sum of these coefficients
+times \(-\log p\) since the upper-limit logarithms cancel.
+
+For the density tails, integrate out \(x\) and Laplace transform the
+density of \(y+z\). A monomial gives the product of two shifted inverse
+powers with its factorials and \(x\) integral. The same partial fractions
+apply. The inverse transform of \((v+p)^{-h}\) is
+\(s^{h-1}\ee^{-ps}/(h-1)!\) by direct integration and uniqueness on
+integrable densities. Its tail above \(t\) equals
+\(p^{-h}\ee^{-pt}\sum_{j=0}^{h-1}(pt)^j/j!\) by repeated integration
+by parts. Both paths thus use finite algebra and rigorous enclosures
+of elementary functions without a quadrature error assumption.
+
+\subsection{Transfer to the exact state}\label{sec:moments}
+
+With 640-bit Arb balls, the two paths must overlap on twelve raw
+integrals for each of 55 pairs, with at least 160 bits of relative
+accuracy in each path. This also holds for the normalized values and
+the error bound \eqref{eq:err}. The certificate records \(\mu\) as an
+exact rational. The resulting short enclosures are
+\begin{equation}\label{eq:affinity}
+\begin{aligned}
+ -0.527751016542192&<\mu<-0.527751016542191,\\
+ 4.18729459044\cdot10^{-11}&<J_*<4.18729459045\cdot10^{-11},\\
+ R_*&<1.004951\cdot10^{-9},\qquad
+   \epsilon<1.957395\cdot10^{-6}<2\cdot10^{-6},\\
+ \mu-e_2&<5.433\cdot10^{-8},\\
+ A_-=0.0277510165&<\aff<0.027751071=A_+ .
+\end{aligned}
+\end{equation}
+The last line uses the unrounded bounds in \eqref{eq:err}.
+
+For a displacement \(y_\alpha\) from the local nucleus set
+\(z_\alpha=y_\alpha\one_{\{|y_\alpha|\le R\}}\) and
+\(C_t=\sum_\alpha\one_{\{|y_\alpha|>t\}}\).
+Spheres are null. In \eqref{eq:transfer} use \(\epsilon_0=2\cdot10^{-6}\).
+For \(C_t\) the operator norm is at most two. For \(\sum|z_\alpha|^j\)
+it is at most \(2R^j\), and the trial expectation is bounded by the
+uncut moment. For \(|\sum z_\alpha|^2\) use \(4R^2\). Clipping increases
+the latter square by at most \(R^2C_R\). If exactly one electron is
+discarded the remaining square is at most \(R^2\), and discarding both
+leaves zero.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Strict upper bounds on hydride expectations. Transfers use the
+unrounded trial integrals. Int3 uses only the second moment, neither the
+dipole nor the fourth moment. Both examples use the indicated tail
+counts.}\label{tab:moments}
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lrl@{}}
+\toprule
+Observable & Trial \(\psi\) & Exact \(\phi\), clipped where indicated\\
+\midrule
+\(C_{19}\)& \(0.000344\) & \(0.000423\)\\
+\(C_{24}\)& \(0.00003262\) & \(0.000060\)\\
+\(C_{30}\)& \(0.000001931\) & \(0.0000115\)\\
+\(C_{38}\)& \(4.46\cdot10^{-8}\) & Used for trial clipping only\\
+\(C_{40}\)& \(1.736\cdot10^{-8}\) & \(0.0000046\)\\
+Second moment beyond \(38\)& \(0.000072\) & Trial check only\\
+Sum of squared radii & \(24\) & \(25\) at \(R=38,46\)\\
+Sum of fourth powers & \(1291\) & \(1600\) at \(R=38\)\\
+Squared total dipole & \(22.46\) & \(24\) at \(R=38\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For \cref{tab:moments} the transferred dipole bound at \(R=38\) is below
+\(23.4830\), and the counts at 19 and 30 are below \(0.000422078\)
+and \(0.0000114882\). For hydrogen the radial law
+\(4r^2\ee^{-2r}\dd r\) gives moments \(3,22.5\) of orders two and four
+and tail \(\ee^{-2t}(1+2t+2t^2)\). This tail is below
+\(0.00000046,3\cdot10^{-14},10^{-16}\) at \(10,19,24\) respectively,
+and meets the same upper limits as the exact hydride at 30 and 40.
+
+\section{Disjoint trial states}\label{sec:trials}
+
+Mark the sites of \(I\) for double occupation and leave the other sites
+singly occupied. A single site carries \(a_0\) times a fixed unit spinor.
+A double site carries the exact ground singlet \(\phi\).
+For either normalized atomic factor \(\varphi\) use the multiplier
+\(c=\prod_\alpha\cos\theta'(|y_\alpha|)\) in local coordinates.
+Here \(\theta'\) denotes a trial angle increasing linearly from zero at
+\(a'\) to \(\pi/2\) at \(R'\), extended constantly outside. Let
+\(p_{\rm cut}\) bound the expected count beyond \(a'\) in either atom.
+Use \(0.0000115\) for I9 and \(0.0000046\) for Int3. The union bound
+gives \(\norm{c\varphi}^2\ge1-p_{\rm cut}\).
+Testing the weak eigenvalue equation with \(c^2\varphi\) and expanding
+the gradients gives
+\[
+ q_{h_m}[c\varphi]-e_m\norm{c\varphi}^2
+       =\tfrac12\int |\nabla c|^2|\varphi|^2 .
+\]
+Each derivative acts on its own coordinate. Thus
+\(|\nabla c|^2\le\pi^2 C_{a'}/[4(R'-a')^2]\) and the normalized excess
+per site is at most
+\begin{equation}\label{eq:cut}
+ \delta_{\rm cut}=\frac{\pi^2}{8(R'-a')^2}
+                         \frac{p_{\rm cut}}{1-p_{\rm cut}} .
+\end{equation}
+The upper bounds in units \(1/S\) are \(117254\) and \(15\), respectively.
+I9 retains the ball for \eqref{eq:cut} until the final rounding.
+
+For \(|v|>r\), the spherical average of \(|v-r\omega'|^{-1}\) is
+\(1/|v|\). For \(r>0\) integrate
+\((|v|^2+r^2-2|v|rt)^{-1/2}\) against \(\dd t/2\) on \([-1,1]\).
+The case \(r=0\) is immediate. Each cut factor has a rotation-invariant
+density under common spatial rotations, so its one-particle marginals
+are radial. The two sites in the product are independent. By the
+disjointness of the balls, two successive spherical averages give
+\((m_i-1)(m_j-1)/d_{ij}\) as the intersite expectation, including the
+nuclear pair. This permits full correlation inside a hydride.
+
+Each normalized factor is antisymmetric in its own labels. Take a
+signed sum over representatives of the \(n!/\prod_i m_i!\) assignments
+to sites, divided by the square root of their number. Changing a
+representative changes the internal sign and the permutation sign
+together. Distinct assignments have supports separated in at least one
+coordinate by \(d_0-2R'>0\), also for weak gradients. This gives a unit
+fermionic vector with the energy of one product. Consequently
+\begin{equation}\label{eq:upper}
+ f_{M+|I|}\le-|I|A_-+M\delta_{\rm cut}
+                   +\sum_{\substack{i<j\\i,j\in I}}d_{ij}^{-1}.
+\end{equation}
+With bit \(i\) of a mask denoting site \(i\), the trial masks at
+\(N-1,N+1\) are \(31,508\) for I9 and \(127,4088\) for Int3.
+These mark \(5,7\) and \(7,9\) sites respectively. No optimality of a
+trial mask is required.
+
+\section{Localization by site and conditioning}\label{sec:sites}
+
+\subsection{The site partition}\label{sec:partition}
+
+For each electron use the site multiplier
+\(\cos\vartheta_R(|x-X_i|)\), with \(\vartheta_R\) increasing linearly
+from zero at \(a\) to \(\pi/2\) at \(R\), constantly extended. The
+exterior multiplier equals \(\sin\vartheta_R\) inside a site ball and
+one outside all balls. Disjointness gives Lipschitz multipliers whose
+squares sum to one. The sum of squared gradients on an annulus is
+\(\pi^2/[4(R-a)^2]\) and is zero elsewhere almost everywhere.
+Take products over electrons. In the sum of squares for one derivative,
+all other labels contribute factors of one. Thus \eqref{eq:ims} costs
+at most \(w\) per electron in the union of the annuli, with
+\begin{equation}\label{eq:shell}
+ w=\frac{\pi^2}{8\cdot19^2}\quad\text{for I9},\qquad
+ w=0.002549\ge\frac{\pi^2}{8\cdot22^2}\quad\text{for Int3}.
+\end{equation}
+
+Each product component is antisymmetric within the groups of assigned
+labels. Write \(m_i\) for the site populations and \(t\) for the exterior
+count. Each exterior label is at least \(a\) from every center.
+At a site put \(y_\alpha=x_\alpha-X_i\) and subtract \(w\mathcal N_i\), with
+\(\mathcal N_i=\sum_{\alpha\in i}\one_{\{a\le |y_\alpha|\le R\}}\) on the
+full space. Each exterior label pays \(w\) only within \(R\) of a center,
+except for a uniform overestimate in cells with an empty site.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,
+    axis/.style={draw=ink,line width=.45pt,-{Stealth[length=4pt]}},
+    gridline/.style={draw=guide,thin,densely dashed},
+    sitew/.style={draw=deep,line width=1.1pt},
+    extw/.style={draw=copper,line width=1.1pt},
+    trialw/.style={draw=ink,line width=.85pt,dash pattern=on 3pt off 2pt}]
+  \begin{scope}[x=.129cm,y=2.05cm]
+   \node[anchor=west,font=\small\bfseries] at (-2.5,1.45) {(a) Site and trial weights};
+   \fill[deep!5] (19,0) rectangle (38,1);
+   \foreach \rr in {19,30,38,41}{\draw[gridline] (\rr,0)--(\rr,1);}
+   \draw[axis] (0,0)--(53.5,0) node[below] {\(r\)};
+   \draw[axis] (0,0)--(0,1.23);
+   \node[left] at (0,1) {\(1\)};
+   \node[below left] at (0,0) {\(0\)};
+   \draw[sitew] (0,1)--(19,1)
+     plot[domain=19:38,samples=60] (\x,{cos(90*(\x-19)/19)^2})--(51,0);
+   \draw[extw] (0,0)--(19,0)
+     plot[domain=19:38,samples=60] (\x,{sin(90*(\x-19)/19)^2})--(51,1);
+   \draw[trialw] (0,1)--(30,1)
+     plot[domain=30:41,samples=60] (\x,{cos(90*(\x-30)/11)^2})--(51,0);
+   \node[below] at (19,0) {\(a\)};
+   \node[below] at (30,0) {\(a'\)};
+   \node[below left,inner sep=2pt] at (38,0) {\(R\)};
+   \node[below right,inner sep=2pt] at (41,0) {\(R'\)};
+   \node[deep] at (10,.76) {site};
+   \node[ink] at (35,1.16) {trial};
+   \node[copper] at (45,.73) {exterior};
+   \node[font=\footnotesize] at (25,-.46) {\(a=19,\quad a'=30,\quad R=38,\quad R'=41\)};
+  \end{scope}
+  \begin{scope}[shift={(8.58,0)},x=1.32cm,y=2.05cm]
+   \node[anchor=west,font=\small\bfseries] at (-.25,1.45) {(b) Escape at the largest radius};
+   \fill[deep!5] (1,0) rectangle (2,1);
+   \draw[gridline] (1,0)--(1,1) (2,0)--(2,1);
+   \draw[axis] (0,0)--(5.18,0) node[below] {\(T\)};
+   \draw[axis] (0,0)--(0,1.23);
+   \node[left] at (0,1) {\(1\)};
+   \node[below left] at (0,0) {\(0\)};
+   \draw[sitew] (0,1)--(1,1)
+      plot[domain=1:2,samples=60] (\x,{cos(90*(\x-1))^2})--(4.97,0);
+   \draw[extw] (0,0)--(1,0)
+      plot[domain=1:2,samples=60] (\x,{sin(90*(\x-1))^2})--(4.97,1);
+   \draw[ink,line width=1.05pt,densely dotted,line cap=round] plot[domain=1:4.97,samples=96] (\x,{1/\x});
+   \node[below] at (1,0) {\(D\)};
+   \node[below] at (2,0) {\(2D\)};
+   \node[deep] at (.52,.77) {\(c_0^2\)};
+   \node[copper] at (3.45,.81) {outer weight \(s_0^2\)};
+   \node[ink] at (3.75,.48) {\(D/T\)};
+   \node[font=\footnotesize] at (2.55,-.46) {\(D=11000\), one distant electron, excess \(\ge\gamma/T\)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Two separate partitions for I9. (a) At a site the exterior
+weight reaches a plateau at \(R\). The dashed trial weight uses larger
+radii and belongs only to the upper bound. (b) The global switch uses
+\(T=\max_\alpha|x_\alpha|\). The dotted curve shows the single-electron
+remainder in units of \(\gamma/D\), on its own radial scale.}\label{fig:switch}
+\end{figure}
+
+\subsection{Zero extension and bounded interactions}\label{sec:extension}
+
+The product of a bounded Lipschitz multiplier with the original vector
+lies in global \(H^1\) and vanishes almost everywhere outside the assigned
+cells. At a site with \(m\) labels, slices in the local variables are
+global \(H^1\) functions for almost all values of the other variables.
+Their restrictions to \(B_R^m\subset\R^{3m}\) have zero trace. Indeed
+on a smooth face the traces from either side agree by smooth approximation
+and the trace theorem, and the exterior trace vanishes. Intersections of
+faces have surface measure zero. Equivalently the restriction belongs
+to \(H^1_0(B_R^m)\) by the trace characterization on Lipschitz domains.
+Extending by zero recovers the global slice with the original gradient
+inside and zero gradient almost everywhere outside. Kinetic energy and
+potential integrals are unchanged. This works for products of the site
+cells, since we started with global multipliers.
+
+For intersite interactions replace each local displacement by
+\(z=y\one_{\{|y|\le R\}}\). This measurable map commutes with rotations
+and permutations and agrees with the displacement on the component.
+On the full space intersite electron distances are at least \(d_0-2R>0\),
+and distances to the other nucleus are at least \(d_0-R\). The resulting
+interactions are bounded real multiplication operators. We never
+differentiate this replacement and leave each atomic form unchanged.
+An exterior electron may approach a local electron arbitrarily closely.
+For these interactions the lower comparisons of \cref{sec:exterior}
+are made on the original support before projection. Only the resulting
+bounded comparisons enter the projection argument. In general a projected
+vector can leave its cell.
+
+\subsection{Slices, statistics and site projectors}\label{sec:slices}
+
+Call a site ordinary for \(m_i=1,2\) and saturated for \(m_i\ge3\).
+In a cell with every site occupied, first bound the saturated atomic forms
+with their shell terms by scalars as in \cref{sec:saving}. Drop the
+nonnegative exterior kinetic energy. Fubini and smooth approximation
+give \(L^2\) families of \(H^1\) slices for any subcollection of variables.
+The permutation relations within a site hold on one full-measure set of
+the remaining variables since the groups are finite. Apply a saturated
+site inequality at fixed other coordinates and integrate. Summing these
+inequalities leaves all ordinary derivatives intact. We now have an
+integral over saturated and exterior positions and spins of ordinary
+forms and multiplication interactions. Absolute integrability follows
+from the Coulomb bounds or bounded replacements. All choices below are
+measurable finite comparisons, with ties broken by index. We estimate
+the ordinary-site forms on almost every slice with its squared norm,
+then integrate. No derivative is taken in a frozen parameter.
+
+For a single electron let \(P_i=|a_0\rangle\langle a_0|\otimes I_{\C^2}\).
+Fixing a spin basis label at each single site decomposes the forms into
+orthogonal sectors with identical spatial operators since every multiplier
+is spin independent. In each sector the ground factor has spatial rank
+one and gap \(3/8\). For two electrons use the rank-one \(P_{\hyd}\)
+of \eqref{eq:gap} on the full local antisymmetric space, including
+triplets in \(Q_i=1-P_i\). Projectors on different sites commute and
+preserve the common form domain. In the projected variables this follows
+from the \(H^1\) ground function and bounded \(L^2\) coefficient functional.
+Other weak derivatives commute with the projector. The atomic cross form
+between \(P_i\) and \(Q_i\) vanishes by the weak eigenvalue equation.
+All constants are uniform in the single-site spin choices, so estimates
+with rank-one factors sum over those sectors.
+
+\section{A shell estimate for I9}\label{sec:saving}
+
+\begin{lemma}\label{lem:shell}
+At one proton let \(m\ge2\) and \(s_*=\min_\alpha r_\alpha\). Then the
+atomic potential satisfies almost everywhere
+\[
+ V_m\ge-\sum_\alpha r_\alpha^{-1}
+          +\sum_{\alpha<\beta}(r_\alpha+r_\beta)^{-1}
+      \ge-3/(2s_*).
+\]
+\end{lemma}
+\begin{proof}
+The first inequality is the triangle inequality. Fix the original
+\(s_*>0\) and vary each radius on \([s_*,\infty]\). The expression
+extends continuously to the compactified product by reciprocal radii,
+extending \(uv/(u+v)\) at \((0,0)\) by zero. The derivative in a finite
+radius \(r\) has the sign of \(1-\sum_{j\ne i}(r/(r+r_j))^2\), which
+is nonincreasing in \(r\). An endpoint is therefore a minimizer in that
+coordinate. Successive endpoint replacements do not increase the expression.
+With \(p\) radii equal to \(s_*\) and the rest infinite, its value is
+\((p^2-5p)/(4s_*)\), minimized over integers at \(p=2,3\).
+\end{proof}
+
+Let \(\theta_*(s_*)\) increase linearly from 0 at 3 to \(1.4\) at 19,
+constantly extended, and put
+\[
+ B_*(s_*)=0.527751-1.5/s_*,\qquad
+ c_*=\frac{1.4^2}{512},\qquad \alpha_*=0.008 .
+\]
+Interpret \(B_*\sin^2\theta_*\) as zero for \(s_*\le3\).
+Apply \eqref{eq:ims} with the symmetric cosine and sine of this angle.
+Use \(h_m\ge e_2\) from \eqref{eq:ionization} on the cosine piece, and
+kinetic positivity and \cref{lem:shell} on the sine piece. Since
+\(-e_2>0.527751\) by \eqref{eq:affinity} and
+\(|\nabla s_*|=1\) almost everywhere,
+\begin{equation}\label{eq:minr}
+ h_m-e_2\ge B_*(s_*)\sin^2\theta_*(s_*)-c_* .
+\end{equation}
+This is a full-space form inequality. The product is nondecreasing since
+\(B_*\ge0\) on the active interval and \(1.4<\pi/2\). The strict test
+\(\alpha_*B_*(19)\sin^2(1.4)>0.00348670>w\) pays one shell charge
+if all electrons are in the shell. Otherwise \(\mathcal N_i\le m-1\). Hence
+\begin{equation}\label{eq:save}
+ \alpha_*(h_m-e_2)-w\mathcal N_i\ge-(m-1)w-\alpha_*c_* .
+\end{equation}
+At a saturated site the remaining atomic excess is nonnegative.
+The cost is \((m-1)w+\alpha_*c_*\) in I9. Int3 uses the elementary
+\(mw\) instead.
+
+For a hydride reserve a fraction \(\lambda_i\) of \(h_2-e_2\)
+on the localized vector for screening in \cref{sec:touch}. Compress
+\((1-\lambda_i)(h_2-e_2)-w\mathcal N_i\) to \(Q_i\). By \eqref{eq:save} on
+the excited diagonal and \eqref{eq:gap} on the unused fraction, the
+coefficient above \(e_2\) is bounded below by
+\begin{equation}\label{eq:exc}
+ \begin{cases}
+ (1-\lambda_i-\alpha_*)A_--w-\alpha_*c_* &\text{in I9},\\
+ (1-\lambda_i)A_--2w &\text{in Int3}.
+ \end{cases}
+\end{equation}
+In I9 this holds on \(Q_i v\) outside the original cell as well.
+The \(P_i\) diagonal loses at most \(wp_i\), where \(p_i\) bounds the
+expected count outside \(a\). Expand into both diagonal and both
+off-diagonal blocks before using \eqref{eq:save}. The transition still
+uses the full shell multiplier. For hydrogen the excited coefficient is
+\(3/8-w\). The respective \(p_i\) for hydrogen and hydride are
+\((3\cdot10^{-14},0.000423)\) in I9 and \((10^{-16},0.000060)\)
+in Int3.
+
+\section{Two-site interactions and projector estimates}\label{sec:pairs}
+
+\subsection{Diagonal bounds from distances}\label{sec:pairbounds}
+
+Consider populations \(n,m\ge1\) at distance \(d\). Choose one electron
+at each site and put \(e=(X_i-X_j)/d,\ u=z_i/d,\ v=-z_j/d\).
+In this subsection \(n,m\) are local populations. Set
+\[
+ t_0=R/d<1/2,\quad l_0=1-t_0,\quad u_0=1+t_0,\qquad
+ A=|e+u|,\quad B=|e+v|,\quad C=|e+u+v|.
+\]
+The letters \(A,B,C\) here are dimensionless distances. Including the
+nuclear pair, \(I_{ij}\) is the average over the \(nm\) choices of
+\(d^{-1}(1+nm/C-n/A-m/B)\). Each attraction and repulsion is then counted
+once. We have \(A,B\in[l_0,u_0]\) and
+\begin{equation}\label{eq:distance}
+ C^2=A^2+B^2-1+2u\cdot v\le A^2+B^2-1+2t_0^2 .
+\end{equation}
+The minimum of the right side on this rectangle is \((1-2t_0)^2>0\).
+Increasing a repulsive denominator gives a lower bound. We denote
+the following bounds on \(I_{ij}\) by \(V_{nm}(d)\).
+
+\paragraph{Int3.}
+For fixed \(B\), put \(c=B^2-1+2t_0^2\). The derivative of the relaxed
+expression in \(A\) has sign \(1-mA^3/(A^2+c)^{3/2}\). If \(c\le0\)
+this is nonpositive, otherwise it decreases. Either way a minimum
+occurs at an endpoint. Apply the same argument in \(B\) with \(n\).
+This gives the four-corner estimate
+\begin{equation}\label{eq:corners}
+ V_{nm}(d)=\frac1d\min_{A,B\in\{l_0,u_0\}}
+ \left(1+\frac{nm}{\sqrt{A^2+B^2-1+2t_0^2}}-\frac nA-\frac mB\right).
+\end{equation}
+It can be sharp. For \(n=m=2,\ d=898\) at sites 5 and 6 the minimizing
+corner is \((u_0,u_0)\), as the arithmetic verifies. With \(u=v=t_0e\)
+equality holds in \eqref{eq:distance}, giving
+\(1/d+4/(d+2R)-4/(d+R)\). Distinct electrons can approach these
+positions. Sharpness here concerns the cross multiplier alone. We assume
+neither strict slack at a corner nor attainability of opposite-sign corners.
+
+\paragraph{I9.}
+Sort \(A\le B\) and \(n\ge m\). Assigning \(n\) to the smaller
+distance gives a lower bound since \((n-m)(1/A-1/B)\ge0\). Let
+\(e_0=1-2t_0^2\). Then
+\[
+ C\le\min\bigl(A+t_0,\sqrt{A^2+B^2-e_0}\bigr),\qquad
+ B_\times(A)=\sqrt{1+2t_0 A-t_0^2}.
+\]
+The square root controls up to \(B_\times(A)\). Indeed
+\(B_\times^2-A^2=1-(A-t_0)^2\ge0\), and \(B_\times\) increases to \(u_0\).
+On \([A,B_\times]\) the derivative in \(B\) has the sign of
+\(1-nB^3/(B^2+A^2-e_0)^{3/2}\), so the same endpoint argument applies.
+On \([B_\times,u_0]\) the denominator \(A+t_0\) is fixed and \(-m/B\)
+increases. It remains to test two branches.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item At \(B=A\), minimize
+\(v(A)=1+nm/\sqrt{2A^2-e_0}-(n+m)/A\).
+The equation \(v'=0\) is
+\((2-e_0/A^2)^{3/2}=2nm/(n+m)\). Test \(l_0,u_0\) and also
+\(\sqrt{e_0/c_1}\) if \(c_1=2-[2nm/(n+m)]^{2/3}>0\) and the root
+lies in \([l_0,u_0]\). Positivity is equivalent to
+\((2nm)^2<8(n+m)^2\).
+\item At \(B=B_\times(A)\), set \(p_\times(A)=nm/(A+t_0)-n/A\).
+The derivative has the sign of the decreasing function
+\(1-m(A/(A+t_0))^2\). Since \(B_\times\) increases, a lower bound is
+\(1+\min(p_\times(l_0),p_\times(u_0))-m/B_\times(l_0)\).
+\end{enumerate}
+Use the smaller bound divided by \(d\), including for saturated sites.
+
+\subsection{Conditional spherical averages}\label{sec:newton}
+
+Consider two ordinary sites using the physical displacements
+\(u_a=z_{i,a},\ v_b=z_{j,b}\), now without sign reversal. Write
+\(n=m_i,\ m=m_j,\ q_i=n-1,\ q_j=m-1,\ f(z)=|de+z|^{-1}\). Expansion
+gives the exact multiplier identity
+\begin{equation}\label{eq:decomp}
+\begin{aligned}
+ I_{ij}&=p+W_i+W_j+K_{ij},\qquad p=q_iq_j/d,\\
+ W_i&=q_j\sum_a(f(u_a)-f(0)),\qquad
+ W_j=q_i\sum_b(f(-v_b)-f(0)),\\
+ K_{ij}&=\sum_{a,b}\bigl[f(u_a-v_b)-f(u_a)-f(-v_b)+f(0)\bigr].
+\end{aligned}
+\end{equation}
+The one-site symbols \(W_i,W_j\) refer to this pair. Each clipped
+ground marginal is rotation invariant, allowing an atom of mass at zero.
+For fixed \(v_b\) we have \(|de-v_b|\ge d-R>R\).
+The angular average of \cref{sec:trials} gives
+\(\mathbb E_i f(u_a-v_b)=f(-v_b)\) and \(\mathbb E_i f(u_a)=f(0)\).
+Interchanging the sites gives the other average. Thus, including any
+spectator variables,
+\[
+ P_iW_iP_i=P_jW_jP_j=0,\qquad
+ P_iK_{ij}P_i=P_jK_{ij}P_j=0.
+\]
+These are conditional identities, leaving the other site's coordinates
+free. They require neither independence within a hydride nor a product
+structure for the molecular state.
+
+\subsection{The sixteen blocks}\label{sec:blocks}
+
+For \(PP,PQ,QP,QQ\) in this order, with site \(i\) first and
+\(K=K_{ij}\), the array of \eqref{eq:decomp} is
+\begin{equation}\label{eq:blocks}
+ \begin{pmatrix}
+ p & W_j & W_i & K\\
+ W_j & p+W_j & K & W_i+K\\
+ W_i & K & p+W_i & W_j+K\\
+ K & W_i+K & W_j+K & I_{ij}
+ \end{pmatrix}.
+\end{equation}
+Each entry is compressed between its row and column projectors. Insert
+\(P+Q=1\) at both sites and use the conditional zeros. A one-site
+operator preserves the other site's projection, and reverse transitions
+are adjoints.
+
+\paragraph{Diagonal terms.}
+Start from \(p\). With only \(i\) excited, \(f(u_a)\ge1/(d+R)\)
+bounds the loss by \(s_i=nq_jR/[d(d+R)]\). Interchange the sites for
+\(s_j\). With both excited use the full \(V_{nm}\), so the loss is at
+most \(\ell_{ij}=(p-V_{nm})_+\), where \(x_+=\max(x,0)\).
+Allocate \(\ell_i\ge s_i,\ell_j\ge s_j\) with \(\ell_i+\ell_j\ge \ell_{ij}\).
+For equal populations take \(\max(s_i,\ell_{ij}/2)\) at each end, except
+that Int3 charges the whole \(\ell_{ij}\) at each end of a neutral pair.
+For unequal ordinary populations take \(\max(s_i,\ell_{ij})\) at the
+neutral end \(i\) and zero at the hydride end, where \(s_j=0\).
+These bounds on the four diagonals cost at most
+\(\ell_i\norm{Q_iv}^2+\ell_j\norm{Q_jv}^2\) in total. The \(QQ\)
+diagonal of \(K\) is already included.
+
+For one ordinary population \(n\) and one saturated population \(m\),
+freeze the latter coordinates. Averaging at the ordinary site gives
+\((n-1)(\sum_b f(-v_b)-1/d)\), bounded below by
+\(p_{\rm sat}=(n-1)(m/(d+R)-1/d)\). Use this baseline and charge
+\((p_{\rm sat}-V_{nm})_+\) to the ordinary excited diagonal. Its
+transition is the \(P_i,Q_i\) block of the field of \(m\) electrons and
+one opposite nuclear charge. Constants have zero transition. With two
+saturated sites use \(V_{nm}\) directly.
+
+\paragraph{Mixed transitions.}
+Let \(\varphi_i\) be the unit ground factor in the fixed spin sector.
+Use the two estimates
+\begin{equation}\label{eq:mixed}
+ \norm{K\varphi_i\varphi_j}\le k_{ij},\qquad
+ \operatorname*{ess\,sup}_{x_i}\norm{K(x_i,\cdot)\varphi_j}\le u_{j,i},
+\end{equation}
+where \(x_i\) now denotes the entire local configuration. In \(u_{j,i}\)
+the first index is the ground site. \Cref{sec:norms} supplies their
+values. Write \(v_{PQ}=P_iQ_jv\) and similarly for the other blocks.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The \(PP,QQ\) cross term is at most
+\(2k_{ij}\norm{v_{PP}}\norm{v_{QQ}}\) in absolute value. Use
+\(2ab\le a^2/\tau+\tau b^2\) and \(Q_iQ_j\le(Q_i+Q_j)/2\).
+This costs \(k_{ij}/\tau\) on the full norm squared and
+\(\tau k_{ij}/2\) on each excited weight.
+\item For \(PQ,QP\) suppress spectators. The two vectors have forms
+\(\varphi_i(x)\eta(y)\) and \(\xi(x)\varphi_j(y)\).
+Their matrix element pairs \(\eta,\xi\) through the integral kernel
+\(\overline{\varphi_i(x)}K(x,y)\varphi_j(y)\). Crucially, \(K\) is a
+bounded real multiplication operator. The squared Hilbert--Schmidt norm
+is exactly
+\[
+  \iint|\varphi_i(x)|^2|K(x,y)|^2|\varphi_j(y)|^2\dd x\dd y
+   \le k_{ij}^2
+\]
+including spin sums. It controls the squared operator norm. Restriction
+to complements is contractive, and tensoring with the spectator identity
+preserves the bound. Thus the cross term costs at most
+\(k_{ij}(\norm{v_{PQ}}^2+\norm{v_{QP}}^2)\), bounded by \(k_{ij}\)
+on each excited weight.
+\item For \(QP,QQ\) fix \(x_i\) and use the second estimate in
+\eqref{eq:mixed}, then integrate. The mixed cross term costs at most
+\(2u_{j,i}\norm{v_{QP}}\norm{v_{QQ}}\le u_{j,i}\norm{Q_i v}^2\)
+by orthogonality. The \(PQ,QQ\) term costs \(u_{i,j}\norm{Q_jv}^2\).
+\end{enumerate}
+The second argument would fail for a general self-adjoint operator.
+For ground vector \(e_0\) on each of two copies of \(\C^2\), the map
+\(|01\rangle\langle10|+|10\rangle\langle01|\) kills \(|00\rangle\)
+and has zero conditional ground compressions, yet its exchange block
+has norm one.
+
+In summary each unordered ordinary pair pays \(k_{ij}/\tau\) once
+and contributes to the load at \(i\) the amount
+\begin{equation}\label{eq:load}
+ \ell_i+(1+\tau/2)k_{ij}+u_{j,i},
+\end{equation}
+with the reversed expression at \(j\). The coefficients \(1+\tau/2\)
+are \(13\) and \(12.5\). The remaining \(W_i\) transitions in
+\eqref{eq:blocks} sum to \(P_iW_iQ_i\) and its adjoint tensored with
+the identity on \(j\), since \(P_j+Q_j=1\). We add all one-site fields
+at \(i\), including saturated sources, before estimating this transition.
+
+\section{Transition norm estimates}\label{sec:norms}
+
+\subsection{One-site fields}\label{sec:fields}
+
+For an ordinary site put \(b_i=m_i S_{2,i}\), where \(S_{2,i}\)
+bounds \(\av{\sum_a |z_a|^2}\) in the exact ground factor. In I9
+also put \(c_i=m_i S_{4,i}\) from fourth powers and use
+\(d_i^{\rm dip}\) for a bound on \(\av{|\sum_a z_a|^2}\).
+By \cref{tab:moments} and the hydrogen law we may take
+\begin{center}
+\begin{tabular}{@{}crrr@{}}
+\toprule
+Population & \(b_i\) & \(c_i\) (I9) & \(d_i^{\rm dip}\) (I9)\\
+\midrule
+\(1\) & \(3\) & \(22.5\) & \(3\)\\
+\(2\) & \(50\) & \(3200\) & \(24\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For a source vector \(x\) of length \(d>R\), the Legendre generating
+function gives
+\[
+ |x-z|^{-1}-d^{-1}=
+ \sum_{\ell\ge1}|z|^\ell d^{-\ell-1}
+           P_\ell(\widehat x\cdot\widehat z).
+\]
+Set all terms to zero at \(z=0\). The expansion converges uniformly
+for \(|z|\le R\) when \(d-R\) is bounded below by a fixed positive number.
+For a uniform direction of \(z\), the terms are orthogonal with mean
+squares \(|z|^{2\ell}/[(2\ell+1)d^{2\ell+2}]\).
+Orthogonality by degree persists for sums over correlated electrons.
+Average over common rotations of an atom, keeping radii and relative
+angles fixed. At degree \(\ell\), a function of a rotated vector is
+a linear combination of rotation matrix entries in degree \(\ell\)
+by the spherical addition formula. Schur orthogonality with Haar
+probability makes different degrees orthogonal, also with several
+source axes. In particular a rotation scalar such as \(\mathcal N_i\) is
+orthogonal to every positive degree. The squared norm of
+\(w\mathcal N_i\varphi_i\) is at most \(m_iw^2p_i\) since \(\mathcal N_i^2\le m_i \mathcal N_i\).
+
+For \(s>r\) define
+\[
+ F_r(s)=\frac{s^{-2}}{\sqrt{1-(r/s)^2}},\qquad
+ J_r(s)=\frac{s^{-3}}{\sqrt{1-(r/s)^2}} .
+\]
+Sum the angular squares with \(1/(2\ell+1)\le1/3\) and apply
+\(|\sum_a u_a|^2\le m_i\sum_a |u_a|^2\). A single source gives norm at
+most \(\sqrt{b_i/3}\,F_R(d)\). Starting at \(\ell=2\) and using
+\(|z|^{2\ell}\le|z|^4R^{2\ell-4}\) gives
+\(\sqrt{c_i/5}\,J_R(d)\) for the higher degrees. These are full action
+bounds on the ground vector, hence also bounds after projection onto
+\(Q_i\).
+
+\paragraph{Int3.}
+Use the triangle inequality over sources. Let \(Y_i\) be the sum of
+\(q_jF_R(d_{ij})\) over ordinary neighbors and
+\(F_R(d_{ij})+m_jF_R(d_{ij}-R)\) over saturated neighbors, as follows
+from \eqref{eq:decomp} and the frozen field. By rotation orthogonality,
+before the neutral exterior contribution the transition norm is at most
+\begin{equation}\label{eq:sigmaInt}
+ \sigma_i=\sqrt{(b_i/3)Y_i^2+m_iw^2p_i}.
+\end{equation}
+
+\paragraph{I9.}
+Retain the signed vector sum at degree one. For a field vector \(E\),
+isotropy gives
+\(\av{|E\cdot\sum_a z_a|^2}\le |E|^2d_i^{\rm dip}/3\).
+Indeed the covariance is a scalar matrix of trace at most
+\(d_i^{\rm dip}\). This gives coefficient \(8\) for the hydride with
+correlations included. The derivative of \(x\mapsto x/|x|^3\)
+has radial and transverse eigenvalues \(-2/|x|^3,1/|x|^3\).
+Moving a source at most \(R\) changes its field by at most
+\[
+ \Delta_R(d)=\int_0^1\frac{2R}{(d-tR)^3}\dd t=(d-R)^{-2}-d^{-2}.
+\]
+The vector sum below is the center field up to a common sign.
+The bound \(\mathcal F_i\) includes displacements in the degree-one field.
+For higher degrees use \(\mathcal G_i\).
+\[
+\begin{aligned}
+ \mathcal F_i&=\left|\sum_{j\ne i}(m_j-1)(X_i-X_j)/d_{ij}^3\right|
+            +\sum_{j\ {\rm saturated}}m_j\Delta_R(d_{ij}),\\
+ \mathcal G_i&=\sum_{\substack{j\ne i\\j\ {\rm ordinary}}}q_jJ_R(d_{ij})
+    +\sum_{j\ {\rm saturated}}\bigl[J_R(d_{ij})+m_jJ_R(d_{ij}-R)\bigr].
+\end{aligned}
+\]
+A saturated site supplies \(m_j\) displaced sources and one unchanged
+opposite nuclear source. The triangle inequality for the higher terms
+and orthogonality of degree one, higher degrees and the shell give
+\begin{equation}\label{eq:sigmaI}
+ \sigma_i=\sqrt{\tfrac{d_i^{\rm dip}}3\mathcal F_i^2+
+                    \tfrac{c_i}5\mathcal G_i^2+m_iw^2p_i}.
+\end{equation}
+
+\subsection{I9 mixed term from second and fourth moments}\label{sec:mixedI}
+
+In distinct ground factors fix the clipped radii \(r,s\) of one
+electron each. Nonzero directions are independent and uniform. A zero
+radius gives zero mixed increment in \eqref{eq:decomp}. For their
+displacements \(u,v\), the difference \(u-v\) is rotation invariant.
+Conditional on its length the degree-\(n\) term of \(|de+u-v|^{-1}\)
+has mean square \(|u-v|^{2n}/[(2n+1)d^{2n+2}]\). Integrating
+\((r^2+s^2-2rst)^n\) against \(\dd t/2\) on \([-1,1]\) gives
+\[
+ \mathbb E |u-v|^{2n}
+ =\frac{(r+s)^{2n+2}-(r-s)^{2n+2}}{4rs(n+1)}
+\]
+with continuous zero-radius limits. The single increments are the two
+conditional means of the nonconstant part. They are centered, mutually
+orthogonal by independence, and orthogonal to the mixed increment by
+conditioning. Subtracting their squared norms removes the pure powers.
+Expanding gives the mixed mean square
+\begin{equation}\label{eq:series}
+ \sum_{n\ge2}\frac1{d^{2n+2}}\sum_{\ell=1}^{n-1}
+ \frac{\binom{2n}{2\ell}}{(2\ell+1)(2n-2\ell+1)}
+ r^{2\ell}s^{2n-2\ell}.
+\end{equation}
+Uniform convergence from \(2R/d<1\) or positivity of the final terms
+justifies the exchanges of series and expectations.
+
+Apply Cauchy--Schwarz to the sum of the \(m_i m_j\) increments.
+The site laws factor, so for power \(2\ell\) the factor on side \(i\)
+is \(m_i\sum_a\av{|z_a|^{2\ell}}\). It is at most \(b_i\) for
+\(\ell=1\), and at most both \(c_iR^{2\ell-4}\) and \(b_iR^{2\ell-2}\)
+for \(\ell\ge2\). When \(n\ge3\), at least one side improves the second
+estimate by a factor \(c_i/(b_iR^2)<0.045\).
+The sum of the coefficients at degree \(n\) in \eqref{eq:series} is
+\[
+ a_n=\frac{2^{2n+1}}{(2n+2)(2n+1)}-\frac{2}{2n+1}.
+\]
+Indeed multiplying each coefficient by \((2n+2)(2n+1)\) gives
+\(\binom{2n+2}{2\ell+1}\). The odd coefficients sum to \(2^{2n+1}\)
+and the two end coefficients both equal \(2n+2\).
+Thus \(a_2=2/3,\ a_3=2\), and \(a_n\le2\cdot4^{n-3}\)
+for \(n\ge4\), since \((2n+2)(2n+1)\ge64\).
+With \(t_0=R/d\le38/83.8\),
+\[
+ \norm{K_{ij}\varphi_i\varphi_j}^2
+ \le\frac{b_i b_j}{d^6}\left(\frac23+
+            \frac{0.045\cdot2t_0^2}{1-4t_0^2}\right)
+ <\frac{0.9^2 b_i b_j}{d^6}.
+\]
+The parenthesis is below \(0.770932\).
+Take \(k_{ij}=0.9\sqrt{b_i b_j}/d^3\).
+
+For one fixed displacement at \(i\) the mixed term acting on \(j\)
+is a difference of two source increments. The linear field changes by
+at most \(\Delta_R(d)\). The higher norm is bounded by the sum for
+source distances \(d-R,d\). Use the orthogonality in \eqref{eq:sigmaI}
+and then sum the norms over the fixed electrons. This gives
+\begin{equation}\label{eq:uniformI}
+ u_{j,i}=m_i\sqrt{\tfrac{d_j^{\rm dip}}3\Delta_R(d)^2+
+             \tfrac{c_j}5[J_R(d-R)+J_R(d)]^2}.
+\end{equation}
+
+\subsection{Int3 mixed term from an angular derivative}\label{sec:mixedInt}
+
+Differentiate a single-source increment in a unit direction of the
+source vector of length \(s\). Along the displacement path \(s\ge d-R>R\).
+For an electron of radius \(r\) the degree-\(\ell\) radial derivative
+has squared angular norm
+\[
+ \frac{(\ell+1)^2}{2\ell+1}\frac{r^{2\ell}}{s^{2\ell+4}} .
+\]
+The transverse numerator is \(\ell(\ell+1)/2\). Indeed on the sphere
+integration by parts gives the integrated squared angular gradient as
+\(\ell(\ell+1)\) times the squared norm of the harmonic. The two
+transverse components have equal integrals by axial symmetry. Their
+cross term and their products with the radial derivative vanish by
+reflection. Source derivatives preserve the local angular degree,
+so orthogonality remains and the radial bound controls every unit
+direction.
+
+The factor at \(\ell=1\) is \(4/3\). For \(\ell\ge2\),
+\((\ell+1)^2/(2\ell+1)\le\ell\) since \(\ell^2-\ell-1\ge0\).
+With \(x=(R/(d-R))^2<1\), the sum
+\(\sum_{\ell\ge2}\ell x^{\ell-1}=x(2-x)/(1-x)^2\)
+gives a uniformly summable majorant for the squared angular norms.
+The derivative norm is at most
+\(r s^{-3}\sqrt{4/3+x(2-x)/(1-x)^2}\).
+Translate the source by \(v\), \(|v|\le R\), and integrate the
+derivative in angular norm by Minkowski's inequality. Since
+\(\int_0^1(d-tR)^{-3}\dd t=\Delta_R(d)/(2R)\), a mixed increment
+has norm at most \(r|v|D_K(d)\), where
+\[
+ D_K(d)=\frac{\Delta_R(d)}{2R}\sqrt{\frac43+\frac{x(2-x)}{(1-x)^2}} .
+\]
+In the ground product, Cauchy--Schwarz over all pairs and independence
+of the sites give the square bound \(b_i b_jD_K(d)^2\).
+With \(i\) fixed use \(|v|\le R\), Cauchy--Schwarz over the \(j\)
+electrons and the triangle inequality over the \(i\) electrons. Thus
+\begin{equation}\label{eq:uniformInt}
+ k_{ij}=\sqrt{b_i b_j}\,D_K(d),\qquad
+ u_{j,i}=m_i R\sqrt{b_j}\,D_K(d).
+\end{equation}
+
+\section{Exterior electrons with every site occupied}\label{sec:exterior}
+
+Let \(h_{\rm ch}\) count sites with \(m_i\ge2\), called charged sites.
+An exterior electron is \emph{near} if its distance from some nucleus
+is at most \(R\). The nucleus is then unique since \(2R<d_0\).
+Let \(\nu=1\) if any exterior electron is near, and \(\nu=0\) otherwise.
+These are pointwise alternatives for the frozen parameters. We make
+no discontinuous cut on a variable carrying kinetic energy.
+
+\subsection{Neutral sites}\label{sec:neutral}
+
+Let \(x\) be an exterior position relative to a neutral center with
+\(r=|x|\ge a\), and \(y\) the internal displacement. On the cell
+\begin{equation}\label{eq:neutral}
+ \frac1{|x-y|}-\frac1r\ge
+ \begin{cases}
+ |x-y|^{-1}-1/r,&|y|\le10,\\
+ -R/[r(r+R)],&|y|>10 .
+ \end{cases}
+\end{equation}
+The second line uses \(|y|\le R\) and the triangle inequality.
+Use this right side on the full one-electron space for projection.
+It is bounded since \(a>10\). Let \(u_{\rm ext}=a\) if \(\nu=1\)
+and \(u_{\rm ext}=R\) otherwise. Set
+\[
+ \ell_{\rm ext}=\frac{R}{u_{\rm ext}(u_{\rm ext}+R)},\qquad
+ p_{\rm H,10}=0.00000046 .
+\]
+The first line has zero ground mean by spherical averaging even with
+the inner restriction. The second line loses at most
+\(\ell_{\rm ext}p_{\rm H,10}\) in mean by the hydrogen tail.
+On an arbitrary state the loss is at most \(\ell_{\rm ext}\), by the
+triangle inequality also for the first line. The two lines have disjoint
+supports. With the one-source estimate at radius \(10\) and second
+moment at most \(3\), the squared action on the hydrogen ground factor
+is at most \(F_{10}(u_{\rm ext})^2+p_{\rm H,10}\ell_{\rm ext}^2\).
+At each neutral site subtract \(t\ell_{\rm ext}p_{\rm H,10}\) from the
+baseline, subtract \(t\ell_{\rm ext}\) from the excited coefficient,
+and add to the transition norm the amount
+\begin{equation}\label{eq:neutralnorm}
+ t\sqrt{F_{10}(u_{\rm ext})^2+p_{\rm H,10}\ell_{\rm ext}^2}.
+\end{equation}
+This addition comes after the square root in \eqref{eq:sigmaInt}
+or \eqref{eq:sigmaI}, since no orthogonality to the shell is assumed.
+
+\subsection{Screening a near electron at a hydride}\label{sec:touch}
+
+Any charged site gives at least
+\(G_R(r)=2/(r+R)-1/r\) against an exterior electron at radius \(r\).
+This is nonnegative for \(r\ge R\). A saturated site gives at least
+\(3/(r+R)-1/r\ge0\) even for \(a\le r<R\) since \(2a\ge R\).
+At a hydride with near electrons choose the closest one.
+For \(s_*\) the smaller local radius, its interaction on the cell is
+at least \(1/(r+s_*)+1/(r+R)-1/r\). The possible deficit
+\[
+ d_{\rm scr}(r,s_*)=\left[\frac1r-\frac1{r+R}-\frac1{r+s_*}\right]_+
+\]
+vanishes when \(r^2\ge R s_*\). It decreases in \(r\) wherever
+positive since there \(1/r\) exceeds the sum of the two other inverses,
+so its square exceeds the sum of their squares. The deficit increases
+with \(s_*\) at fixed \(r\).
+
+\paragraph{I9.}
+Here \(r\ge19,\ s_*\le38\). The deficit is zero for \(s_*\le9.5\),
+and at most \(1/19-2/57\) throughout. With \(\lambda=0.17\),
+\eqref{eq:minr} supplies at \(9.5\) a gain
+\[
+ 0.17 B_*(9.5)\sin^2\!\left(\frac{1.4(9.5-3)}{16}\right)
+ >0.0182381>1/19-2/57 .
+\]
+The gain is nondecreasing for larger radii. Thus the interaction plus
+\(\lambda(h_2-e_2)\) on the localized vector costs at most
+\(C_{\rm touch}=\lambda c_*\) per such hydride.
+The two reserved fractions satisfy \(0.17+0.008=0.178<1\).
+
+\paragraph{Int3.}
+Since \(24^2>12\cdot46\) there is no deficit if \(s_*\le12\).
+Otherwise the loss relative to the estimate with \(s_*=12\) is at
+most \(1/36-1/70\), since \(1/(r+12)-1/(r+46)\) decreases.
+Use \(\lambda=0.14\) and let \(\theta_1\) increase linearly from
+zero at 6 to \(0.79\) at 12, extended constantly. Apply \eqref{eq:ims}
+to the cosine and sine of \(\theta_1(s_*)\). On the cosine piece use
+\(h_2\ge e_2\). On the sine piece both electrons are at least \(6\)
+from the nucleus, so kinetic positivity and repulsion give
+\(h_2\ge-2/6\). Therefore
+\[
+ \lambda(h_2-e_2)\ge
+ 0.14(0.527751-2/6)\sin^2(0.79)\one_{\{s_*\ge12\}}
+                 -0.14(0.79)^2/72 .
+\]
+The first coefficient exceeds \(0.0137344>1/36-1/70\).
+The cost is below \(C_{\rm touch}=0.001214\). This two-electron cutoff
+uses no shell saving.
+
+In both cases spend this part of the atomic form \emph{before} projection,
+while the support constraint in \(d_{\rm scr}\) holds. No exterior
+Coulomb kernel from this comparison remains on a projected hydride.
+For \(\nu=1\) use \(\lambda_i=\lambda\) in \eqref{eq:exc} at every
+ordinary hydride. At untouched ones discarding that nonnegative share
+is safe. For \(\nu=0\) use \(\lambda_i=0\). Each touched site costs
+\(C_{\rm touch}\) at most once.
+
+For every further near electron at this hydride retain its pair repulsion
+with the chosen electron. If its radius is \(r\), the chosen radius is
+at most \(r\), so the repulsion is at least \(1/(2r)\).
+Now \(G_R(r)+1/(2r)\ge0\) since \(3r\ge R\).
+Each such label uses a distinct unordered pair, and disjoint near balls
+prevent double allocation to two centers. Drop all remaining repulsions
+between exterior electrons.
+
+\subsection{Contributions of other charged centers}\label{sec:charged}
+
+For a near electron all other charged centers lie at distances in
+\([d_0-R,2r_0+R]\), and number at least \((h_{\rm ch}-1)_+\).
+Here \(r>R\). The only positive critical radius of \(G_R\) is a maximum,
+as \(G_R'(r)=r^{-2}-2/(r+R)^2\). Thus the smaller endpoint value
+\(b_{\rm near}\) suffices. If no electron is near there is no exterior
+shell cost. At \(n=N-2,N-1\) we may then discard the nonnegative charged
+terms. At \(n=N\) on \(T\le2D\), all but at most one center have
+distance at least \(d_0/2\) from a given electron by the triangle
+inequality. Use the smaller endpoint value \(b_{\rm far}\) on
+\([d_0/2,2D+r_0]\) for at least \((h_{\rm ch}-1)_+\) centers per
+exterior electron. Both endpoints exceed \(R\).
+
+For I9 use these endpoint minima. For Int3 round them down to
+\(0.000946,0.00003766\), checked at \(100,960\) and \(73,26457\)
+respectively. When \(\nu=1\), the number \(q\) of near labels lies
+between 1 and \(t\). Charge at most one \(w\) and one flat screening
+cost to every near label, even if its nearest center does not require
+both. Unassigned non-near interactions with charged sites are nonnegative.
+Minimizing the resulting linear expression \(qZ\) gives the correction
+\begin{equation}\label{eq:outside}
+ \begin{cases}
+ \min(Z,tZ),\quad Z=(h_{\rm ch}-1)_+b_{\rm near}-w-C_{\rm touch},
+       &\nu=1,\\
+ t(h_{\rm ch}-1)_+b_{\rm far},&\nu=0,\ n=N,\\
+ 0,&\nu=0,\ n<N .
+ \end{cases}
+\end{equation}
+
+\section{Lower bound for a localization cell}\label{sec:cell}
+
+\subsection{Cells with an empty site}\label{sec:holes}
+
+Write \(n=M+k\), and suppose that \(l\) sites are empty,
+\(1\le l\le M\). Designate a first electron at each occupied site.
+The \(k+l\) remaining electrons may be internal or exterior. Define
+\[
+ B_1=\sum_{i<j}\min(0,V_{11}(d_{ij})),\qquad
+ H_{\rm loss}=\max_i\sum_{j\ne i}\frac{R}{d_{ij}(d_{ij}-R)} .
+\]
+By \eqref{eq:ionization} and \eqref{eq:affinity} the full atomic form
+costs at worst \(-1/2\) per occupied site and \(-A_+\) per extra
+internal electron. The shift gives \(l/2\) for the missing first electrons.
+The choice of first labels is used only to expand cross potentials.
+
+Keep the complete first-electron and nuclear interaction between each
+pair of occupied sites. The sum is at least \(B_1\) since all omitted
+terms in \(B_1\) are nonpositive. An empty nucleus against an occupied
+first electron and its nucleus contributes at least
+\(1/d-1/(d-R)=-R/[d(d-R)]\), costing at most \(lH_{\rm loss}\)
+altogether. Drop empty-empty repulsions. An extra internal electron at
+distance \(r\ge d-R\) from another occupied center loses at most
+\(1/r-1/(r+R)\le R/[d(d-R)]\) against its nucleus and first electron.
+Its total loss against other occupied centers is at most \(H_{\rm loss}\),
+and against empty centers at most \(l/(d_0-R)\). Drop repulsions between
+extras at distinct sites and those with exterior electrons. All local
+repulsions remain in the atomic forms.
+
+For an exterior electron choose a nearest center \(i\) at distance
+\(r\ge a\). Its distances \(r_j\) to other centers satisfy
+\(r_j\ge s_j=\max(r,d_{ij}-r)\). At an occupied center the first
+electron reduces the deficit at distance \(v\) to at most
+\(\Phi_R(v)=1/v-1/(v+R)\). At an empty one it equals
+\(\Phi_R(v)+1/(v+R)\). Every other center has distance at least \(d_0/2\).
+Charge \(1/r\) at the nearest center. If it is occupied, the unused
+\(1/(r+R)\) covers the additional \(1/(r_j+R)\) of one farther empty
+site. Thus the loss per exterior electron is at most
+\[
+ B_0+\frac{l-1}{d_0/2+R},\qquad
+ B_0=\sup_{i,\ r\ge a}\left(\frac1r+\sum_{j\ne i}\Phi_R(s_j)\right).
+\]
+This remains true when \(l=M\).
+
+For I9 test \(r=a\) and \(r=d_{ij}/2\) for each \(j\ne i\).
+Between these breakpoints \(s_j\) is affine and
+\(\Phi_R''(v)=2/v^3-2/(v+R)^3>0\). The whole expression is convex there,
+and after the last midpoint it decreases. For Int3, on
+\([v/4,(v+1)/4]\) use \(1/r\le4/v\) and
+\(s_j\ge\max(v/4,d_{ij}-(v+1)/4)\), for \(96\le v<2000\).
+For \(r\ge500\) the bound \(1/500+11\Phi_R(500)\) lies below the
+verified maximum of the preceding upper bounds. This covers the full
+continuum. Charging all \(n\) annular losses gives the lower bound
+\begin{equation}\label{eq:holes}
+ \frac l2+B_1-lH_{\rm loss}-(k+l)\max\left\{
+ A_++H_{\rm loss}+\frac l{d_0-R},\enspace
+ B_0+\frac{l-1}{d_0/2+R}\right\}-(M+k)w .
+\end{equation}
+
+\subsection{Cells without an empty site}\label{sec:noholes}
+
+Fix the populations, the exterior flag and almost every frozen
+configuration. Start a scalar \(C_{\rm cell}\) at \(-h_{\rm ch} A_+\)
+from the shifted atomic infima. Subtract saturated costs from
+\cref{sec:saving} and the ordinary ground shell charges \(wp_i\).
+Add the pair baselines of \cref{sec:blocks}, subtract \(k_{ij}/\tau\)
+once per unordered ordinary pair, and add \eqref{eq:outside}.
+Subtract \(t\ell_{\rm ext}p_{\rm H,10}\) at each neutral site.
+
+Start each ordinary coefficient \(g_i\) at \(3/8-w\) or \eqref{eq:exc}.
+Subtract the ordinary-pair loads \eqref{eq:load}, the loads from saturated
+pairs and, for a neutral site, \(t\ell_{\rm ext}\).
+Let \(\beta_i\) be \(\sigma_i\) of \eqref{eq:sigmaInt} or \eqref{eq:sigmaI}
+with \eqref{eq:neutralnorm} added if neutral. These constants are uniform
+in the frozen positions. For a slice \(v\), the remaining shifted form
+including the site localization loss satisfies
+\begin{equation}\label{eq:cell}
+ q[v]\ge C_{\rm cell}\norm v^2+
+ \sum_{i\ {\rm ordinary}}
+ \left(g_i\norm{Q_i v}^2-2\beta_i\norm{P_i v}\norm{Q_i v}\right).
+\end{equation}
+Indeed the remaining transitions act between \(P_i v\) and \(Q_i v\)
+with other variables as spectators. Cauchy--Schwarz bounds their
+cross terms by the indicated products. The mixed transitions have
+already been estimated as scalar or diagonal terms.
+
+At any one site \(x=\norm{P_iv},\ y=\norm{Q_iv}\) satisfy
+\(x^2+y^2=\norm v^2\). The matrix with rows \((0,-\beta_i)\) and
+\((-\beta_i,g_i)\) has characteristic polynomial
+\(\lambda^2-g_i\lambda-\beta_i^2\). Its smaller eigenvalue gives
+\begin{equation}\label{eq:cost}
+ g_i y^2-2\beta_i xy\ge-\mathcal C(g_i,\beta_i)\norm v^2,\qquad
+ \mathcal C(g,b)=\frac{\sqrt{g^2+4b^2}-g}{2}.
+\end{equation}
+This holds also for \(g<0\) or \(b=0\). The bounds hold on the same
+vector at every site, without simultaneous diagonalization. Summing
+and integrating gives \(C_{\rm cell}-\sum_i\mathcal C(g_i,\beta_i)\).
+The cost is nonincreasing in \(g\) and nondecreasing in \(b\ge0\)
+by the variational characterization. No division by a residual gap
+is involved.
+
+\section{Finite verification}\label{sec:finite}
+
+\subsection{Exhausting the occupations}\label{sec:count}
+
+Each electron has a site label or the exterior label.
+Equation~\eqref{eq:holes} treats every assignment with a given positive
+number of empty sites. Otherwise remove one electron per site in the
+count. The tuple \((m_0-1,\ldots,m_{M-1}-1,t)\) is a weak composition
+of \(k=n-M\) into \(M+1\) parts. For internal excess \(j=k-t\), a
+nondecreasing list of \(j\) site indices specifies a unique multiplicity
+vector, and every such vector occurs once. Take both flags \(\nu\)
+when \(t>0\), and only zero for \(t=0\). Up to permutations preserving
+the estimates this gives
+\[
+ \binom{M+k-1}{k}+2\sum_{j=0}^{k-1}\binom{M+j-1}{j}
+ =\binom{M+k-1}{k}+2\binom{M+k-1}{k-1}
+\]
+rows without empty sites. If \(h_{\rm ch}\) sites share a positive
+excess \(j\), there are
+\(\binom M{h_{\rm ch}}\binom{j-1}{h_{\rm ch}-1}\) choices of sites
+and positive parts. At \(j=0\) only \(h_{\rm ch}=0\) occurs.
+This checks the Int3 groups keyed by \((k,t,\nu,j-h_{\rm ch})\).
+Ties retain the first minimizer in descending lexicographic occupation
+order within a group.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Cell bounds before the overall switch, in units of \(1/S\)
+Hartree. The last two columns are minima of lower bounds.}\label{tab:cases}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+System & \(k\) & No-hole rows & No-hole minimum & Minimum with holes\\
+\midrule
+I9 & 4 & \(935\) & \(-92\,325\,779\,448\) & \(71\,276\,819\,024\)\\
+I9 & 5 & \(2\,717\) & \(-102\,246\,234\,014\) & \(2\,429\,476\,308\)\\
+I9 & 6 & \(7\,007\) & \(-102\,200\,412\,921\) & \(-66\,417\,866\,408\)\\
+\addlinespace
+Int3 & 6 & \(24\,752\) & \(-123\,029\,484\) & \(28\,002\,650\)\\
+Int3 & 7 & \(68\,952\) & \(-131\,775\,072\) & \(-26\,584\,028\)\\
+Int3 & 8 & \(176\,358\) & \(-131\,637\,556\) & \(-81\,170\,706\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\Cref{tab:cases} summarizes \(10\,659\) I9 cases and 27 hole rows, and \(270\,062\)
+Int3 cases in 155 groups and 36 hole rows. The certificates contain all
+rows. For a consistency test restrict to \(t=0\) and populations one
+and two. Evaluate the right side of \eqref{eq:upper} at the corresponding
+mask, take its floor in the indicated units and subtract that row's
+lower integer. The smallest differences are \(13\,407\,571\) among
+336 I9 patterns and \(29\,264\) among 2211 Int3 patterns. The trial
+and localization radii differ. This diagnostic supplies no proof step.
+
+\subsection{Rounding rules}\label{sec:round}
+
+Write \(\lfloor v\rfloor_S,\lceil v\rceil_S\) for lower and upper
+integer enclosures of \(Sv\). Each Arb ball contains its exact value
+including arithmetic error. A lower bound uses the lower side and a
+cost uses the upper side. The routine \file{bounds.down} requires
+a unique integer floor of the whole scaled ball. Negating the lower
+integer for a negated input gives an upper integer. For Int3 some
+ceilings are taken directly on the upper endpoint. Final decisions
+use integers.
+
+\paragraph{I9.}
+Use the integer coordinates of \cref{thm:I9} and 224-bit balls for
+\eqref{eq:cut} through \eqref{eq:cost}. Use the two branches of
+\cref{sec:pairbounds} and split the joint loss equally for equal
+ordinary populations. Add the field components before taking the norm,
+using the upper absolute endpoint for each summed component.
+Only the center field has an identically zero third component. The
+uncertainty from displacements is three-dimensional. Floor each final
+cell bound and take ceilings for the trials and switch costs. There
+are no geometric bins in this calculation.
+
+\paragraph{Int3.}
+Use 224-bit balls for the geometry and nonrational constants and integer
+nanohartrees for all rows. For reproducibility the detailed rules are
+as follows.
+\begin{enumerate}
+\item Use \(27\,751\,016\) for \(A_-\) rounded down and \(27\,751\,071\)
+for \(A_+\) rounded up. The shell, touch cost, near gain, far gain and
+trial cost are \(2\,549\,000,\ 1\,214\,000,\ 946\,000,\ 37\,660,\ 15\).
+The near flag in \eqref{eq:exc} loses
+\(\lceil0.14 A_-\rceil_S=3\,885\,143\) using the unrounded endpoint
+in this product. Use \(375\,000\,000\) for the hydrogen gap. Round
+each inverse distance in \eqref{eq:upper} upward before summation.
+\item Floor each candidate in \eqref{eq:corners} and denote their
+minimum by \(V^\downarrow\). Use it directly for two saturated sites.
+For an ordinary and a saturated site use \(\lfloor p_{\rm sat}\rfloor_S\),
+charge \((\lceil p_{\rm sat}\rceil_S-V^\downarrow)_+\) to the ordinary
+gap and round the field norm upward. For two ordinary sites use
+\(\lfloor p\rfloor_S-\lceil k_{ij}/\tau\rceil_S\).
+On a hydride pair use the larger of the ceiled single loss and the
+integer ceiling of \((\lceil p\rceil_S-V^\downarrow)/2\).
+At a neutral end use the larger of the ceiled single loss and
+\((-V^\downarrow)_+\). At the hydride opposite a neutral site use zero.
+Add \(\lceil(1+\tau/2)k_{ij}+u_{j,i}\rceil_S\) to the load at \(i\).
+Round each neighbor's norm contribution in \eqref{eq:sigmaInt} upward.
+\item Round \(wp_i\) and \(w\sqrt{m_i p_i}\) upward separately.
+The mean and norm pairs are \((1,1)\) and \((153,27923)\) for hydrogen
+and hydride. Take the integer upper square root of the square of the
+sum of field norms plus the squared shell norm. The neutral exterior
+triples (loss, mean, norm) are \((10869566,6,484226)\) at
+\(u_{\rm ext}=46\) and \((27380953,13,1909879)\) at \(24\). Use them
+with multiplicity \(t\). For \eqref{eq:cost} take the integer upper
+square root of \(g^2+4b^2\), subtract \(g\) and ceiling-divide by two.
+For \(x\ge0\) the upper root is \(\operatorname{isqrt}(x)\) plus one
+precisely when its square is below \(x\).
+\item In \eqref{eq:holes} round the individual losses in \(H_{\rm loss}\)
+and the exterior envelope upward, and use the floored terms for \(B_1\).
+The integers for \(H_{\rm loss},B_1,B_0\) are
+\(13\,672\,238,-48\,179\,366,52\,037\,678\). Use integer ceiling division
+for \(4/v\) in the radial bins. Each additional empty-center charge
+uses \(\lceil1/119\rceil_S\) for the exterior and \(10\,000\,001\)
+for the interior. The upper endpoint convention is conservative by
+one unit twice. The scaled interior charge \(1/100\) is exactly
+\(10\,000\,000\), and the neutral mean at \(46\) is exactly \(5\).
+\end{enumerate}
+By \eqref{eq:cost} decreasing \(g\) or increasing the norm can only
+increase the cost. Counts enter as nonnegative integer multipliers.
+The minimum in \eqref{eq:outside} is monotone in its signed argument.
+The rounding directions therefore apply even with negative remaining
+diagonals or negative near contributions.
+
+\subsection{Certified comparisons}\label{sec:comparisons}
+
+Let \(L_j,U_j\) be lower and upper bounds for the shifted energies in
+Hartree. At \(N\) we use \(L_N^{\ic}\) only on the inner component,
+including the switch loss of \cref{sec:outerloss}. Thus
+\cref{tab:reserves} reports the scaled integers.
+\begin{table}[htbp]
+\centering\small
+\caption{Shifted energy bounds and the three differences used in the proof.
+The inner bound applies only for \(T\le2D\), after the switch debit.}
+\label{tab:reserves}
+\begin{tabular*}{.88\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Quantity & I9, \(S=10^{12}\) & Int3, \(S=10^9\)\\
+\midrule
+\(S L_{N-2}\)& \(-92\,325\,779\,448\) & \(-123\,029\,484\)\\
+\(S U_{N-1}\)& \(-102\,227\,570\,942\) & \(-131\,728\,455\)\\
+\(S L_{N-1}\)& \(-102\,246\,234\,014\) & \(-131\,775\,072\)\\
+\(S L_N^{\ic}\)& \(-102\,200\,423\,117\) & \(-131\,637\,564\)\\
+\(S U_{N+1}\)& \(-102\,293\,125\,307\) & \(-131\,866\,517\)\\
+\midrule
+\(S(L_{N-2}-U_{N-1})\)& \(9\,901\,791\,494\) & \(8\,698\,971\)\\
+\(S(L_N^{\ic}-U_{N-1})\)& \(27\,147\,825\) & \(90\,891\)\\
+\(S(L_{N-1}-U_{N+1})\)& \(46\,891\,293\) & \(91\,445\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At \(N\) the minimizing occupations are \file{112222221} and
+\file{222222211211}, with no exterior electron. The I9 string is mask
+252. It minimizes a conservative \emph{lower bound}, whereas the middle
+panel of \cref{fig:sites} minimizes the point-charge expression (mask
+287). Neither is a claim about an exact ground-state density at \(N\).
+The three differences give binding at \(N-1\), a strict inner comparison
+at \(N\) and an upper trial at \(N+1\) below \(f_{N-1}\).
+It remains to compare with \(f_{N-1}\) at arbitrarily large distances.
+
+\section{Escape and the absence of a threshold eigenstate}\label{sec:escape}
+
+\subsection{A shared maximum and the kinetic cost}\label{sec:outerloss}
+
+For \(T=\max_\alpha|x_\alpha|\) let \(\theta_0\) increase linearly
+from \(0\) at \(D\) to \(\pi/2\) at \(2D\), constantly extended.
+The multipliers \(c_0=\cos\theta_0(T)\), \(s_0=\sin\theta_0(T)\)
+preserve fermionic symmetry. As illustrated in \cref{fig:switch},
+the inner component has \(T\le2D\). The loss density is
+\[
+ W_0=\frac{\pi^2}{8D^2}\one_{\{D<T<2D\}} .
+\]
+Distribute it by \(c_0^2+s_0^2=1\). The inner cost is at most
+\(\pi^2/(8D^2)\), ceiled to \(10196/S\) and \(8/S\), respectively.
+The outer component has \(W_0\le\pi^2/(2T^2)\).
+
+On \(T\ge D\) put \(\rho_i=|x_i|/T\) and let \(\theta_i\) increase
+linearly in \(\rho_i\) from zero at \(a_{\rm o}=0.30\) to \(\pi/2\)
+at \(b_{\rm o}=0.45\), constantly extended. For global Lipschitz
+functions use \(\max(T,D)\) in the denominator. For a set of labels
+\(J\subseteq\{1,\ldots,N\}\) define
+\[
+ p_J=\prod_{i\in J}\sin\theta_i\prod_{i\notin J}\cos\theta_i .
+\]
+The squares sum to one. On the outer support \(p_\varnothing=0\)
+since a maximizing label has ratio one. The vector of products is
+the tensor product of the unit vectors \(v_i=(\cos\theta_i,\sin\theta_i)\).
+For any Cartesian derivative the summands from differentiating different
+factors are orthogonal since \(\av{v_i,\partial v_i}=0\), even though
+the angles depend on a common maximum. Hence
+\(\sum_J|\nabla p_J|^2=\sum_i|\nabla\theta_i|^2\).
+At almost every transition point the unique maximizing label differs
+from \(i\), so the derivatives of numerator and denominator of \(\rho_i\)
+are in orthogonal coordinate slots. Thus
+\(|\nabla\rho_i|^2=(1+\rho_i^2)/T^2\). The maximizing label has
+constant angle. Including \(W_0\) the outer loss is at most
+\(K_{\rm out}/T^2\), with
+\begin{equation}\label{eq:K}
+ K_{\rm out}=\frac{\pi^2}2+
+       \frac{N\pi^2(1+b_{\rm o}^2)}{8(b_{\rm o}-a_{\rm o})^2}.
+\end{equation}
+This is below \(993.952\) and \(1323.624\) respectively. The arithmetic
+uses the full formula.
+
+\subsection{Merging the terms with several distant labels}\label{sec:merge}
+
+Keep the singleton multipliers. For each unordered pair \(i<j\) set
+\[
+ q_{ij}=\left(\sum_{J\supseteq\{i,j\}}p_J^2/\binom{|J|}{2}\right)^{1/2}.
+\]
+Every term with \(|J|\ge2\) has \(\binom{|J|}2\) pairs, so
+\(\sum_{i<j}q_{ij}^2=\sum_{|J|\ge2}p_J^2\).
+Each \(q_{ij}\) is a Euclidean norm of weighted entries. By the reverse
+triangle inequality this norm is 1-Lipschitz. The squared magnitude of
+a weak derivative is bounded by the sum of the squared derivatives of
+the entries, by Cauchy--Schwarz off zero and the Lipschitz chain rule
+at zero. Equivalently regularize the norm by
+\(\sqrt{\norm v^2+\eta^2}\) and pass to the limit. Summing gives
+\[
+ \sum_{i<j}|\nabla q_{ij}|^2\le\sum_{|J|\ge2}|\nabla p_J|^2
+ \quad\text{almost everywhere}.
+\]
+Use \eqref{eq:ims} with these merged multipliers before taking energy
+bounds. Equation~\eqref{eq:K} is still sufficient. The empty multiplier
+can be retained globally since it and its derivatives vanish almost
+everywhere on \(T>D\).
+
+Permuting the other \(N-2\) labels merely permutes the summands in
+\(q_{ij}^2\). Its nonnegative square root has the same symmetry, so
+\(q_{ij}s_0\Psi\) retains full fermionic antisymmetry among these
+labels. Its two marked radii exceed \(a_{\rm o}T\) where it is nonzero.
+Choosing a particular pair in an unmerged product could destroy the
+required residual symmetry.
+
+\subsection{One and several distant electrons}\label{sec:outercases}
+
+On \(p_{\{i\}}s_0\Psi\) the marked label attains \(T\) and the other
+radii are at most \(b_{\rm o}T\). This multiplier preserves antisymmetry
+of the other \(N-1\) labels. Slice at the marked position and spin and
+keep the \emph{exact} energy \(f_{N-1}\) of the residual system.
+The shift \(U_{\rm nuc}+M/2\) occurs once in that form.
+Drop the marked kinetic energy and use repulsion at least
+\((N-1)/[(1+b_{\rm o})T]\) and attraction at least \(-M/(T-r_0)\).
+After the loss, the excess over \(f_{N-1}\) has the lower density
+\begin{equation}\label{eq:one}
+ \frac1T\left(\frac{N-1}{1+b_{\rm o}}
+       -\frac{M}{1-r_0/D}-\frac{K_{\rm out}}{D}\right)
+ \ge\frac{\gamma}{T}.
+\end{equation}
+Rounding the bracket down gives \(\gamma=0.344360554309\) for I9
+and \(\gamma=0.564415097\) for Int3. No fixed error has been introduced
+in the residual energy.
+
+For \(q_{ij}s_0\Psi\) slice at the marked pair and retain \(f_{N-2}\).
+Drop both marked kinetic terms and every repulsion involving a marked
+label. Each marked nuclear distance is at least \(a_{\rm o}D-r_0>0\).
+The debit from \(f_{N-2}\) is at most
+\begin{equation}\label{eq:multi}
+ \frac{2M}{a_{\rm o}D-r_0}+\frac{K_{\rm out}}{D^2}.
+\end{equation}
+The ceiled integers are \(5\,935\,116\,023\) and \(6\,978\,498\).
+Subtracting these from \(S(L_{N-2}-U_{N-1})\) gives \(3\,966\,675\,471\)
+and \(1\,720\,473\), respectively. Dividing by \(S\) gives a strictly
+positive lower excess \(\delta_{\rm mult}\) over \(f_{N-1}\).
+
+\subsection{Strict positivity with no uniform gap}\label{sec:conclusion}
+
+\begin{proof}[Proof of \cref{thm:I9,thm:Int3}]
+Let \(\delta_{\ic}=L_N^{\ic}-U_{N-1}>0\) in Hartree.
+Combine \eqref{eq:ims} for the overall switch with the inner site
+partition and the merged outer partition. For every \(\Psi\in Q(H_N)\),
+\begin{equation*}
+\begin{aligned}
+ \av{\Psi,(F_N-f_{N-1})\Psi}\ \ge{}&
+  \delta_{\ic}\norm{c_0\Psi}^2+
+       \sum_i\int_{T>D}\frac{\gamma}{T}|p_{\{i\}}s_0\Psi|^2\\
+ &+\delta_{\rm mult}\sum_{i<j}\norm{q_{ij}s_0\Psi}^2 .
+\end{aligned}
+\end{equation*}
+The unweighted squared norms on the right sum to \(\norm\Psi^2\).
+Each weight is positive at every finite configuration on its support.
+A nonzero \(L^2\) vector therefore gives a strictly positive right side.
+The variational principle gives \(f_N\ge f_{N-1}\), and no nonzero
+form vector attains equality. Escape in \cref{prop:hvz} gives the
+opposite inequality. Thus \(f_N=f_{N-1}\) and the threshold kernel is
+trivial. The factor \(\gamma/T\) can tend to zero, as equality of the
+infima requires.
+
+Finally \cref{tab:reserves} and the trial bounds give
+\[
+ f_{N-2}\ge L_{N-2}>U_{N-1}\ge f_{N-1},\qquad
+ f_{N+1}\le U_{N+1}<L_{N-1}\le f_{N-1}=f_N .
+\]
+Apply \cref{prop:hvz} at \(N-1\) and \(N+1\) and remove the common
+shift. This proves both assertions.
+\end{proof}
+
+A repulsive tail alone would not exclude a threshold state. Gridnev
+\cite{Gridnev} gives conditions under which a state approaching threshold
+in a parameter-dependent system with repelling clusters remains bound
+there. Here the three estimates together give a strict form inequality
+on every nonzero vector. Replacing \(f_{N-1}\) in \eqref{eq:one} by
+a lower approximation with a fixed positive error would lose this
+conclusion at infinity.
+
+
+\appendix
+\setcounter{equation}{0}
+\renewcommand{\theequation}{A\arabic{equation}}
+\renewcommand{\theHequation}{appendix.A.\arabic{equation}}
+\section{The spectral count for the hydride ion}\label{sec:appendixA}
+
+We prove directly on \(L^2(\R^6)\) that the spectral projection of
+the spatial operator \(h_2^{\rm sp}\) on \((-\infty,-1/2)\) has rank at most
+one. This proof uses only the hydrogen calculation of
+\cref{sec:hydride}, a lower bound on repulsion and two integral estimates.
+The last subsection gives the interval proof of those estimates.
+
+\subsection{Reduction to one spatial variable per particle}\label{sec:reduce}
+
+Use \(a_0(x)=\pi^{-1/2}\ee^{-|x|}\), \(\rho_0(x)=a_0(x)^2\) and
+\(\mathfrak h=-\Delta-2/|x|\), so that the operator to compare with
+zero is \(2h_2^{\rm sp}+1\). For \(r=|x|\) define
+\[
+ \mathcal D(r)=\int |x-y|\rho_0(y)\dd y,\qquad
+ \mathcal W(r)=2/r-2/\mathcal D(r).
+\]
+The angular mean of the distance at \(r,s\) is
+\[
+ \mathcal K_0(r,s)=\frac12\int_{-1}^1\sqrt{r^2+s^2-2rst}\dd t
+     =r_>+\frac{r_<^2}{3r_>},\qquad
+ r_>=\max(r,s),\quad r_<=\min(r,s),
+\]
+with the continuous value at the origin. Consequently
+\[
+\begin{aligned}
+ \mathcal D(r)&=4\int_0^r s^2\ee^{-2s}\left(r+\frac{s^2}{3r}\right)\dd s
+       +4\int_r^\infty s^2\ee^{-2s}\left(s+\frac{r^2}{3s}\right)\dd s\\
+ &=r+1/r-(1/2+1/r)\ee^{-2r}.
+\end{aligned}
+\]
+Use \(\int_r^\infty s^n\ee^{-2s}\dd s=
+n!2^{-n-1}\ee^{-2r}\sum_{k=0}^n(2r)^k/k!\) and subtract from the
+complete integrals. The angular formula shows that \(\mathcal D\)
+increases from \(3/2\) and \(\mathcal D(r)\ge r\). The explicit
+formula gives \(\mathcal D(r)\le r+1/r\). Thus
+\begin{equation}\label{eq:A1}
+ 0\le\mathcal W(r)\le\varpi(r)=\frac2{r(1+r^2)},\qquad
+ r^2\varpi(r)\le1 .
+\end{equation}
+
+Let \(f\perp a_0\otimes a_0\) be a spatial form vector. Split into
+exchange parities, which reduce the form, and fix
+\(f(y,x)=\eta f(x,y)\) with \(\eta=\pm1\).
+Then \(g(x)=\int a_0(y)f(x,y)\dd y\) belongs to \(H^1\), \(g\perp a_0\),
+and
+\[
+ f(x,y)=g(x)a_0(y)+\eta a_0(x)g(y)+\chi(x,y)
+\]
+with \(\chi\) orthogonal to \(a_0\) in each coordinate separately.
+These orthogonal components reduce the noninteracting form. Since
+\(\mathfrak h a_0=-a_0\) and \(\mathfrak h\ge-1/4\) on its complement,
+\[
+ \av{f,(\mathfrak h_x+\mathfrak h_y+1)f}
+ \ge2\av{g,\mathfrak h g}+\tfrac12\norm\chi^2 .
+\]
+For the repulsion use the pointwise completed square, with \(s=|y|\),
+\[
+ \int\frac{2|f|^2}{|x-y|}\ge
+ 2\operatorname{Re}\av{\Lambda,f}-\tfrac12\int |x-y||\Lambda|^2,
+ \qquad
+ \Lambda=\frac{2g(x)a_0(y)}{\mathcal D(r)}
+       +\frac{2\eta a_0(x)g(y)}{\mathcal D(s)} .
+\]
+The first term on the right is \(8\int |g|^2/\mathcal D\).
+In the subtracted term the two squares sum to \(4\int |g|^2/\mathcal D\)
+by definition of \(\mathcal D\), and the cross term is
+\(4\eta\mathcal J(g)\), where
+\[
+ \mathcal J(g)=\iint\overline{\zeta(x)}|x-y|\zeta(y)\dd x\dd y,\qquad
+ \zeta(x)=a_0(x)g(x)/\mathcal D(|x|).
+\]
+All integrals converge by \(\mathcal D\ge3/2\), exponential decay of
+\(a_0\) and \(|x-y|\le|x|+|y|\). It follows that
+\begin{equation}\label{eq:A2}
+ \av{f,(2h_2^{\rm sp}+1)f}\ge
+ 2\left(\norm{\nabla g}^2-\int\mathcal W|g|^2-2\eta\mathcal J(g)\right)
+       +\tfrac12\norm\chi^2 .
+\end{equation}
+It suffices to show
+\(\int\mathcal W|g|^2+2|\mathcal J(g)|\le\norm{\nabla g}^2\)
+for \(g\perp a_0\).
+
+\subsection{Positive angular momenta}\label{sec:angularA}
+
+In harmonics orthonormal for surface area measure, write
+\(g(r\omega')=\sum_{\ell,m}u_{\ell m}(r)Y_{\ell m}(\omega')/r\).
+The kinetic form is the sum of
+\(\int_0^\infty (|u'|^2+\ell(\ell+1)|u|^2/r^2)\dd r\). Put
+\[
+ \mathcal A(r)=2r\ee^{-r},\qquad
+ \mathcal B(r)=\mathcal A(r)/\mathcal D(r),\qquad
+ \mathcal K_\ell(r,s)=\frac12\int_{-1}^1
+          \sqrt{r^2+s^2-2rst}\,P_\ell(t)\dd t .
+\]
+By the Funk--Hecke formula the angular distance kernel has eigenvalue
+\(4\pi\mathcal K_\ell\) at degree \(\ell\), as seen by taking the
+observation axis at the pole, integrating the azimuth and rotating.
+The factor \(4\pi\) is absorbed in \(\mathcal A(r)\mathcal A(s)\).
+The contribution of one channel to \(\mathcal J\) is therefore
+\[
+ \mathcal J_\ell[u]=
+ \iint \overline{u(r)}\mathcal B(r)\mathcal K_\ell(r,s)
+                   \mathcal B(s)u(s)\dd r\dd s .
+\]
+Finite harmonic expansions suffice by density. The spatial kernel
+weighted on both sides by \(a_0/\mathcal D\) is Hilbert--Schmidt by
+exponential decay, and \eqref{eq:A1} is form bounded.
+
+For \(\ell\ge1\) subtract the constant \(\mathcal K_0\) inside
+the angular integral. The variance of the distance is
+\(r^2+s^2-\mathcal K_0^2\le r_<^2/3\).
+Since \(\int_{-1}^1P_\ell^2\dd t/2=1/(2\ell+1)\),
+Cauchy--Schwarz gives \(|\mathcal K_\ell|\le r_</3\le\sqrt{rs}/3\).
+Consequently
+\[
+\begin{aligned}
+ 2|\mathcal J_\ell[u]|&\le
+ \frac23\left(\int\sqrt r\,\mathcal B(r)|u(r)|\dd r\right)^2\\
+ &\le\frac23\int r^3\mathcal B(r)^2\dd r\int\frac{|u(r)|^2}{r^2}\dd r
+ \le\int\frac{|u(r)|^2}{r^2}\dd r .
+\end{aligned}
+\]
+Indeed \(\mathcal D(r)\ge r\) and \(\int r\mathcal A(r)^2\dd r=3/2\).
+By \eqref{eq:A1} the \(\mathcal W\) term costs at most one more such
+integral. The centrifugal coefficient is at least two.
+
+\subsection{The radial compression and the distance form}\label{sec:compression}
+
+For an integrable complex density \(h_0\) of zero integral and finite
+first absolute moment,
+\[
+  \iint\overline{h_0(x)}|x-y|h_0(y)\dd x\dd y\le0.
+\]
+In fact the spherical average of \(|\omega'\cdot(x-y)|\) is
+\(|x-y|/2\). On the line one has
+\[
+ |p-q|=\int_{\R}|\one_{\{p>t\}}-\one_{\{q>t\}}|^2\dd t.
+\]
+Use this identity for \(p=\omega'\cdot x,\ q=\omega'\cdot y\).
+Fubini applies to the difference by the moment assumption. At fixed
+\(t,\omega'\), the two single-indicator terms vanish by zero mass, and
+the cross term is \(-2|\int_{\omega'\cdot x>t}h_0(x)\dd x|^2\).
+Averaging proves the sign. Now set \(c=\int\zeta\) and apply this to
+\(h_0=\zeta-c\rho_0\). The distance pairing of \(\zeta\) with \(\rho_0\)
+vanishes since \(\int\mathcal D\zeta=\int a_0g=0\). Thus
+\(\mathcal J(g)+|c|^2\int\rho_0\mathcal D\le0\), in particular
+\(\mathcal J(g)\le0\).
+
+At \(\ell=0\) put \(u=u_{00}\). Then \(u(0)=0\) and
+\(\int\mathcal A(r)u(r)\dd r=0\).
+Write \(u(r)=\int_0^r v(t)\dd t\) with \(v=u'\in L^2(0,\infty)\).
+Fubini gives
+\[
+ v\perp\mathcal L_0,\qquad
+ \mathcal L_0(t)=\int_t^\infty\mathcal A(r)\dd r=2(1+t)\ee^{-t},\qquad
+ \norm{\mathcal L_0}^2=5 .
+\]
+Conversely for \(v\in\mathcal V=\mathcal L_0^\perp\) the primitive
+\(u_v\) satisfies the constraint and
+\(|u_v(r)|\le\sqrt r\norm v\).
+Even when this primitive is not square integrable at infinity,
+the sign argument applies to \(g_v=u_v(r)Y_{00}/r\) since
+\(a_0 g_v/\mathcal D\) has finite mass and first absolute moment.
+
+Let \(e_r\) be the projection of \(\one_{[0,r]}\) onto \(\mathcal V\).
+Then \(u_v(r)=\av{e_r,v}\), and
+\[
+ G_A(r,s)=\av{e_r,e_s}=\min(r,s)-F_A(r)F_A(s)/5,\qquad
+ F_A(r)=\int_0^r\mathcal L_0(t)\dd t=4-2(r+2)\ee^{-r}.
+\]
+In particular \(|G_A(r,s)|\le\sqrt{rs}\).
+The map \(D_\varpi v=\sqrt\varpi\,u_v\) is Hilbert--Schmidt. Indeed
+by Parseval its squared Hilbert--Schmidt norm equals
+\(\int\varpi(r)\norm{e_r}^2\dd r\le\int r\varpi(r)\dd r=\pi\).
+The kernel of \(D_\varpi D_\varpi^*\) is
+\(\sqrt{\varpi(r)}G_A(r,s)\sqrt{\varpi(s)}\).
+Bounding \(\norm{D_\varpi}^2=\norm{D_\varpi D_\varpi^*}\) by the
+Hilbert--Schmidt norm of this product gives
+\begin{equation}\label{eq:A3}
+ \int\mathcal W|u_v|^2\le\sqrt I\norm v^2,\qquad
+ I=\iint\varpi(r)\varpi(s)G_A(r,s)^2\dd r\dd s .
+\end{equation}
+
+The form \(-2\mathcal J_0[u_v]\) is positive by the preceding sign
+argument. Include a given unit \(v\) as the first vector in an
+orthonormal basis of \(\mathcal V\). Its form value is bounded by the
+sum over the basis. Parseval gives \(G_A\) in this sum. Each partial
+sum of the kernel is bounded in absolute value by \(\sqrt{rs}\) by
+Cauchy--Schwarz. The weights
+\(\mathcal B(r)\mathcal B(s)\mathcal K_0(r,s)\) then give an integrable
+majorant. Dominated convergence and homogeneity prove
+\begin{equation}\label{eq:A4}
+ 2|\mathcal J_0[u_v]|\le P\norm v^2,\qquad
+ P=-2\iint\mathcal B(r)\mathcal B(s)\mathcal K_0(r,s)G_A(r,s)\dd r\dd s .
+\end{equation}
+This use of positivity avoids assuming a trace formula for a general
+integral kernel.
+
+
+\subsection{Rigorous bounds for the two integrals}\label{sec:interval}
+
+Set \(\delta=2^{-16}\), \(r_{\max}=2^{12}\).
+Outside \([\delta,r_{\max}]^2\), use \(G_A^2\le rs\) in \eqref{eq:A3}
+and count both omitted strips, allowing overlap. The cost is at most
+\[
+ 2\pi\left(\int_0^\delta r\varpi(r)\dd r+
+             \int_{r_{\max}}^\infty r\varpi(r)\dd r\right)
+ \le4\pi(\delta+1/r_{\max}).
+\]
+For \eqref{eq:A4} use \(\mathcal B(r)\le2\ee^{-r}\),
+\(\mathcal K_0\le r+s\le(1+r)(1+s)\) and
+\(|G_A|\le\sqrt{rs}\le(1+r)(1+s)\).
+Including the factor two, the absolute integrand is bounded by
+\(8f(r)f(s)\) with \(f(r)=(1+r)^2\ee^{-r}\).
+Since \(\int_0^\infty f=5\), the omitted strips cost at most
+\[
+ 80\left[\delta(1+\delta)^2+
+           \ee^{-r_{\max}}(r_{\max}^2+4r_{\max}+5)\right].
+\]
+
+\paragraph{Accumulation on the triangle.}
+Divide each \([2^a,2^{a+1}]\), \(a=-16,\ldots,11\), into
+512 equal bins. All \(14\,336\) bins have exact dyadic endpoints.
+Use intervals covering each entire bin, with the endpoint hulls of
+\(\mathcal D,F_A\) by monotonicity. On \(\delta\le r<s\le r_{\max}\)
+form the seven columns, all evaluated at \(r\),
+\[
+ \bigl(\varpi r^2,\ \varpi rF_A,\ \varpi F_A^2,\enspace
+       \mathcal B r,\ \mathcal B r^3,\ \mathcal B F_A,\enspace
+       \mathcal B r^2F_A\bigr).
+\]
+Let \(X,Y,Z,V_1,V_3,O_0,O_2\) be their integrals from \(\delta\) to
+\(s\). Substituting \(G_A=r-F_A(r)F_A(s)/5\) and
+\(\mathcal K_0=s+r^2/(3s)\) gives the outer integrands, including
+symmetry factors,
+\[
+\begin{aligned}
+ &2\varpi(s)\,\mathcal I(s),&
+ \mathcal I(s)&=X-2F_A(s)Y/5+F_A(s)^2 Z/25,\\
+ &-4\mathcal B(s)\,\mathcal P(s),&
+ \mathcal P(s)&=sV_1+\frac{V_3}{3s}
+   -\frac{F_A(s)}5\left(sO_0+\frac{O_2}{3s}\right).
+\end{aligned}
+\]
+On an outer bin \([s_\circ,s_\circ+\Delta]\) put \(\vartheta=(s-s_\circ)/\Delta\).
+For any column let \(C\) enclose its integral over preceding complete
+bins and let \(H\) be \(\Delta\) times its range on this bin.
+Its integral up to \(s\) lies in \(C+\vartheta H\).
+The endpoints are affine in \(\vartheta\) and their averages are the endpoints
+of \(C+H/2\). This accounts for both the preceding rectangles and
+the diagonal triangle.
+
+For \(\mathcal I(s)\) the exact bracket is the integral of
+\(\varpi(r)G_A(r,s)^2\), hence nonnegative. Bound each of its three
+signed terms with the whole-bin ranges for \(F_A(s)\). The resulting
+affine endpoint bounds integrate to the corresponding interval
+substitution with \(C+H/2\). The mean bracket thus lies in that
+interval. As the bracket is nonnegative, the integral with the outer
+factor lies in the product with the range of \(2\Delta\varpi(s)\).
+This step uses the sign of the exact bracket.
+
+\paragraph{The sign test for the trace.}
+For \(\mathcal P\) one must justify factoring the common outer
+weight separately. Write \([s_-,s_+]\), \([F_-,F_+]\) and
+\([b_-,b_+]\) for the ball intervals of \(s,F_A(s)\) and
+\(\Delta\mathcal B(s)\) over the bin. A subscript \(+\) or \(-\) on a
+column denotes the corresponding endpoint of \(C+\vartheta H\).
+All these factors have nonnegative lower endpoints, with \(s_->0\),
+as checked by the verifier. Thus an affine lower bound for the bracket is
+\[
+ \lambda_P(\vartheta)=s_- V_{1,-}(\vartheta)+\frac{V_{3,-}(\vartheta)}{3s_+}
+ -\frac{F_+}{5}\left(s_+ O_{0,+}(\vartheta)+\frac{O_{2,+}(\vartheta)}{3s_-}\right).
+\]
+The exact condition asserted on \emph{each} bin is
+\begin{equation}\label{eq:A5}
+ \bigl(\lambda_P(0)\ge0\ \land\ \lambda_P(1)\ge0\bigr)
+ \quad\lor\quad
+ \bigl(\lambda_P(0)\le0\ \land\ \lambda_P(1)\le0\bigr).
+\end{equation}
+Use \(b^\dagger=b_-\) in the first case and \(b^\dagger=b_+\) in
+the second. Since \(\lambda_P\) is affine, the weak sign holds on the whole bin.
+Since \(\mathcal P(s)\ge\lambda_P(\vartheta)\) and \(\Delta\mathcal B(s)\ge0\),
+\[
+ \int_{s_\circ}^{s_\circ+\Delta}-4\mathcal B(s)\mathcal P(s)\dd s
+ \ \le\ -4b^\dagger\int_0^1\lambda_P(\vartheta)\dd\vartheta
+ =-4b^\dagger\frac{\lambda_P(0)+\lambda_P(1)}2 .
+\]
+In \file{spectrum.py}, \file{check_trace_bin} uses exact rational
+endpoints obtained from each Arb midpoint and radius. It tests
+\eqref{eq:A5} and also checks that the last rational upper bound is
+no greater than the upper endpoint returned by the factored ball
+expression with \(C+H/2\). Both tests pass on all \(14\,336\) bins.
+Only the upper endpoint enters the sum bound for \(P\). No lower
+endpoint from this factored trace calculation is certified or used.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Upper bounds in the hydride count at 192-bit precision.
+The first two contributions are to \(I\), before taking a square root.}
+\label{tab:radial}
+\begin{tabular*}{.78\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Quantity & Strict upper bound\\
+\midrule
+\(I\) on the square & \(0.559854\)\\
+\(I\) outside & \(0.003260\)\\
+\(P\) on the square & \(0.150150\)\\
+Absolute omitted contribution for \(P\) & \(0.001221\)\\
+\(\sqrt I\) including tails & \(0.750409\)\\
+\(P\) including tails & \(0.151371\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The unrounded entries of \cref{tab:radial} give \(\sqrt I+P<0.903<1\).
+A separate interval implementation described in \cref{sec:repro}
+gives \(\sqrt I+P<0.847152\).
+
+\paragraph{Direct kernel check.}
+The verifier also uses the original kernels of \eqref{eq:A3} and
+\eqref{eq:A4} on 64 bins per dyadic interval. On \([a,b]\) the
+positive measure masses satisfy
+\[
+ \int_a^b\varpi(r)\dd r=\log(1+a^{-2})-\log(1+b^{-2}),\qquad
+ \int_a^b\mathcal B(r)\dd r\in
+  \frac{2[(a+1)\ee^{-a}-(b+1)\ee^{-b}]}{[\mathcal D(a),\mathcal D(b)]}
+\]
+by monotonicity of \(\mathcal D\). For each of \(1\,606\,528\)
+bin pairs with first index at most the second, enclose
+\(G_A=r-F_A(r)F_A(s)/5\) and \(\mathcal K_0=s+r^2/(3s)\)
+by interval substitution on \(r\le s\).
+For \(I\) multiply the squared upper absolute kernel by both
+\(\varpi\) masses. For \(P\) multiply the interval for
+\(-2\mathcal K_0G_A\) by both \(\mathcal B\) masses.
+Count off-diagonal rectangles twice. In a diagonal square the two
+ordered triangles have equal mass for either symmetric product measure,
+so use the mass of the square once with the ordered-triangle bounds.
+With the same tails this gives \(\sqrt I<0.745,\ P<0.178\),
+also sufficient. Both checks run unconditionally.
+
+\paragraph{Conclusion of the count.}
+Equations~\eqref{eq:A3} and \eqref{eq:A4} prove the radial estimate.
+Adding the angular channels by the triangle inequality gives the claim
+needed in \eqref{eq:A2}. Thus \(2h_2^{\rm sp}+1\ge0\) as a compressed form
+on \((a_0\otimes a_0)^\perp\) for both exchange parities. A spectral
+subspace strictly below \(-1/2\) of dimension greater than one would
+contain a nonzero vector in this complement with negative shifted form.
+Such vectors are in the form domain by lower semiboundedness. Every
+spatially antisymmetric vector is already in the complement. The strict
+trial quotient of \cref{sec:moments} gives rank exactly one on
+\(L^2(\R^6)\), in the symmetric spatial sector. In the decomposition
+\[
+ \spinspace ,
+\]
+this gives exactly one eigenvalue below threshold, of spin multiplicity
+one. This proves the count used in \cref{prop:hydride}.\hfill\(\square\)
+
+\section{Reproducibility and verification scope}\label{sec:repro}
+
+\subsection{Replaying the interval calculations}
+
+The distribution contains this source and PDF, the integer witness, two
+independently implemented verification suites, a Lean project and a
+SHA-256 manifest. From the distribution root, in a writable copy with
+Python 3.12, run
+\begin{verbatim}
+shasum -a 256 -c SHA256SUMS
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r verifiers/requirements.txt
+sh verifiers/arb/run.sh
+sh verifiers/independent/run.sh
+python -B check_release.py
+\end{verbatim}
+The witness \file{verifiers/arb/data/trial.json} has SHA-256
+\begin{center}
+\small\texttt{9caf03a96d23214344f2fa84ba8c614b10e2a94363096c55c065243d648a6dfd}.
+\end{center}
+The Arb suite uses \file{python-flint} 0.9.0 with FLINT 3.6.0. In
+\file{verifiers/arb/}, the program \file{spectrum.py} checks the
+radial bounds and \file{atom_cert.py} integrates the witness by the
+two paths above. The files \file{bounds.py}, \file{cert_i9.py}
+and \file{cert_int3.py} implement the geometry, partitions of the
+occupation count, scalar estimates and rounding rules.
+The driver \file{verify_gate3.py} regenerates
+\file{cert_atom.json}, \file{cert_I9.json} and \file{cert_Int3.json}
+in \file{data/}. It checks the serialized values and compares the
+regenerated files and \file{MANIFEST.sha256} to the supplied copies.
+No timings enter these certificates. An ambiguous required floor, a
+failed inequality or a mismatched reference digest stops the replay.
+
+Each cell row stores \((k,t,\nu,\text{occupation string},\text{lower integer})\).
+Digits list populations in the coordinate order of \cref{sec:theorems}.
+The largest possible entry is nine. A hole row stores
+\((k,l,\text{lower integer})\). Int3 also records group counts, minimum
+values and first minimizers. The overall switch is separate from the
+rows. For regression tests each collection is sorted lexicographically
+and hashed as compact ASCII JSON without spaces or a final newline.
+The hashes check transcription and replay consistency. The bounds come
+from evaluating the inequalities.
+
+The clean-room verifier in \file{verifiers/independent/} takes the
+same integer witness and its own coordinate lists. It uses exact
+rational identities, a 384-bit fixed-point interval implementation and
+256-bit \file{mpmath.iv} (mpmath 1.4.1). It checks 58 scalar tests and
+reconstructs the molecular bounds. The separate \file{check_appendix_a.py}
+uses 256-bit interval arithmetic, exact endpoint comparisons, analytic
+bin masses and separate diagonal triangles. It checks the original
+kernels as well as a separated sum, reaching \(458\,752\) bins on the
+finest main grid, and repeats the calculation on a wider window.
+All decisions use exact arithmetic or outward enclosures. The radial
+integral checks bound whole bins and tails without an assumed quadrature
+remainder.
+
+The comparison program \file{check_release.py} checks the two sets of
+results against each other and the numerical tables in the source.
+For a quick check one may pass \file{--recorded} to read the archived
+independent results. This option skips recomputation of the bounds.
+For \cref{fig:sites}
+one can also check the three point-charge minima directly. For each
+pair with integer squared distance \(d^2\), an integer lower enclosure
+of \(10^{15}/d\) is \(\operatorname{isqrt}(\lfloor10^{30}/d^2\rfloor)\).
+Adding one gives an upper enclosure. Summing over the \(5,6,7\)-site
+subsets separates the three minimizers from all competitors at the
+same cardinality. Using \eqref{eq:affinity} gives
+\(\mathcal E_6>\mathcal E_5>\mathcal E_7\).
+This check only explains the geometry. The certified differences are
+in \cref{tab:reserves} and the outer bounds in \cref{sec:outercases}.
+\Cref{tab:mev} gives rounded conversions for orientation.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reserves for orientation. The meV values are rounded using
+\(27211.386245981\) meV per Hartree. The proof uses the integers in
+\cref{tab:reserves} and the outward bounds in \cref{sec:outercases}.}
+\label{tab:mev}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Comparison & I9 & Int3\\
+\midrule
+Prior binding (meV) & \(269.441473\) & \(236.711060\)\\
+Inner branch (meV) & \(0.738730\) & \(2.473270\)\\
+Binding of the next pair (meV) & \(1.275977\) & \(2.488345\)\\
+One distant electron (Hartree) & \(0.344360554309/T\) & \(0.564415097/T\)\\
+Several distant electrons (meV) & \(107.938738\) & \(46.816455\)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{The finite Lean kernel}\label{sec:lean}
+
+With Lean 4.37.1 use \file{cd lean} and \file{lake build}.
+No Mathlib dependency is required. The kernel checks all squared
+distances, radii, ball separations, integer reserve comparisons and
+associated rational arithmetic. The two results
+\file{i9Theorem} and \file{int3Theorem} are conditional on an explicit
+\file{AnalyticBridge}. The energy type is abstract, with ordered arithmetic
+and an increasing conversion from scaled integers. The inputs include
+the adjacent bounds, the variational and eigenvector principles,
+escape, the strict-drop implication of HVZ, and the non-strict localized
+form inequality in \cref{sec:conclusion}. The three nonnegative masses,
+including the \(1/T\) weight, are assumed to vanish together only on
+the zero vector. From these data Lean deduces strict positivity, both
+energy drops, equality at threshold, the trivial kernel and existence
+of ground eigenvectors at the neighboring counts.
+
+The kernel does not formalize the continuum Hamiltonian, prove the
+localization estimates or execute the interval verifiers. Those steps
+belong to the mathematical proof and the independent arithmetic above.
+The separate command \file{lake env lean --run CheckInputs.lean}
+compares the certificate inputs and row minima with the JSON data
+at runtime. It supplies no proof term. The build log records the
+\texttt{\#print axioms} results. All fourteen named results are
+axiom-free, with the analytic inputs retained as explicit parameters.
+The optional command \file{sh replay.sh} exports these proofs and
+their dependencies for checking by six proof checkers. They all read
+the same terms. Agreement at this stage tests proof checking, while
+the independent reconstructions of the bounds take place in the two
+interval suites.
+
+\clearpage
+\section*{Acknowledgments and disclosure of AI assistance}
+\addcontentsline{toc}{section}{Acknowledgments and disclosure of AI assistance}
+The manuscript was drafted with substantial AI assistance orchestrated
+in T3 Code, an agentic development environment. GPT-6.3 Astra and
+Claude Fable 5.2 assisted with candidate search, proof drafting and
+verification code. Gemini 4 Neon coordinated the work and assessed the
+results. A second model family independently audited the analytic
+argument line by line.
+The finite inequalities used in the proof were independently certified
+by the FLINT/Arb and pure-Python integer and \file{mpmath.iv} suites,
+without numerical quadrature assumptions. The independent radial check
+uses \file{mpmath.iv} and exact rational comparisons. The Lean 4 kernel
+adds the finite and conditional checks specified above. These checks
+are computational and AI-assisted. They do not constitute independent
+human peer review.
+
+\pdfbookmark[1]{References}{refs}
+\begin{thebibliography}{11}
+\raggedright
+\setlength{\itemsep}{4pt}
+\bibitem{DLN}
+S.~Di Marino, M.~Lewin and L.~Nenna,
+Ground state energy is not always convex in the number of electrons.
+\emph{J. Phys. Chem. A} \textbf{128} (2024), 10697--10706.
+\doi{10.1021/acs.jpca.4c06345}. \axref{2409.08632}.
+
+\bibitem{Gridnev}
+D.~K.~Gridnev, Bound states at threshold resulting from Coulomb repulsion.
+\emph{J. Math. Phys.} \textbf{53} (2012), 102108.
+\doi{10.1063/1.4758076}. \axref{1112.1234}.
+
+\bibitem{HillLetter}
+R.~N.~Hill, Proof that the \(\hyd\) ion has only one bound state.
+\emph{Phys. Rev. Lett.} \textbf{38} (1977), 643--646.
+\doi{10.1103/PhysRevLett.38.643}.
+
+\bibitem{HillFull}
+R.~N.~Hill, Proof that the \(\hyd\) ion has only one bound state.
+Details and extension to finite nuclear mass.
+\emph{J. Math. Phys.} \textbf{18} (1977), 2316--2330.
+\doi{10.1063/1.523241}.
+
+\bibitem{JL}
+G.~Jiang and X.~Liu, Nonconvexity of the ground-state energy in electron
+number for nine fixed protons.
+\href{https://hexagonmath.org/abs/2612.01926v2}{Hexagon 2612.01926v2}
+(2026), preprint.
+
+\bibitem{Lewin}
+M.~Lewin, Geometric methods for nonlinear many-body quantum systems.
+\emph{J. Funct. Anal.} \textbf{260} (2011), 3535--3595.
+\doi{10.1016/j.jfa.2010.11.017}. \axref{1009.2836}.
+
+\bibitem{Lieb}
+E.~H.~Lieb, Bound on the maximum negative ionization of atoms and molecules.
+\emph{Phys. Rev. A} \textbf{29} (1984), 3018--3028.
+\doi{10.1103/PhysRevA.29.3018}.
+
+\bibitem{Paliwal}
+P.~Paliwal, Integer-charge electron-number convexity counterexamples.
+\href{https://github.com/betterclever/integer-charge-convexity/tree/v0.1.0-review}
+{Public review draft and certificates, version 0.1.0-review} (2026).
+
+\bibitem{Simon}
+B.~Simon, \href{https://math.caltech.edu/SimonPapers/R62.pdf}
+{Tosio Kato's work on non-relativistic quantum mechanics, Part~2}.
+\emph{Bull. Math. Sci.} \textbf{9} (2019), 1950005.
+\doi{10.1142/S166436071950005X}.
+
+\bibitem{Teschl}
+G.~Teschl, \href{https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf}
+{\emph{Mathematical Methods in Quantum Mechanics. With Applications to
+Schr\"odinger Operators}}. Graduate Studies in Mathematics \textbf{99},
+American Mathematical Society, Providence, RI (2009).
+\doi{10.1090/gsm/099}.
+
+\bibitem{Turbiner}
+A.~V.~Turbiner, J.~C.~Lopez Vieyra and H.~Olivares Pil\'on,
+Three-body quantum Coulomb problem: Analytic continuation.
+\emph{Mod. Phys. Lett. A} \textbf{31} (2016), 1650156.
+\doi{10.1142/S021773231650156X}. \axref{1506.07403}.
+\end{thebibliography}
+\end{document}

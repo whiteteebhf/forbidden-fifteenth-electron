@@ -1,0 +1,51 @@
+[0] kernel audit and toy self-tests
+  toy self-tests: exp(-r-s) gives -3/8, 6, 45, 6 and the exact tail; two-exponent energy matches its closed form
+[1] G1 atom: exact rational integrals, no quadrature
+  blocks: 10, max degree 11, operator applied (0.2 s)
+  pair products done, 55 rate triples, energy matrix exactly symmetric (4.5 s)
+  norm, energy, moments exact (5.7 s)
+  weighted moment tables exact: 109633 entries, 96376 sum-rule identities hold exactly (12.5 s)
+  J enclosed with 2048-bit logs; cancellation about 156 bits (12.6 s)
+  40 table entries inside elementary Riemann brackets (17.0 s)
+  tails exact, 2 exact t = 0 checks hold (20.7 s)
+[2] scalar lemma checks with both interval engines
+  own-integer-kernel: 58 checks, 58 pass
+  mpmath.iv: 58 checks, 58 pass
+[3] I9 ledger, both engines
+  I9 [own-integer-kernel]: 10686 rows, inner 27147825, pair 46891293 (1e-12 Ha), 20.1 s
+  I9 [mpmath.iv]: 10686 rows, inner 27147825, pair 46891293 (1e-12 Ha), 31.8 s
+[4] Int3 ledger, both engines
+  Int3 tables: own 8.1 s, mpmath 14.4 s, identical: True
+  Int3: 270062 cases, inner 90891, pair 91445 nHa
+RESULT: PASS  (58/58 scalar checks, I9 ok, Int3 ok)  104.5 s
+certificate: out/independent_certificate.json
+PASS square_tail < 0.003260  ['0.003259709174', '0.003259709175']
+PASS trace_tail < 0.001221  ['0.001220740378', '0.001220740379']
+Method S {"per_octave": 512, "bins": 14336, "I_sq": ["0.515366037387518384", "0.540353737840914258"], "P_sq": ["0.095148655626586144", "0.137295213914407115"], "norm_upper": "0.737301462778401957", "exchange_upper": "0.138515954292594317", "sum_upper": "0.875817417070996273", "seconds": 9.3}
+PASS S[512] I_sq lower > 0 and P_sq lower > 0  
+PASS S[512] norm + exchange < 1  0.875817417070996273
+Method S {"per_octave": 4096, "bins": 114688, "I_sq": ["0.526300196239584716", "0.529424687681164320"], "P_sq": ["0.113587585098040753", "0.118858207883032834"], "norm_upper": "0.729852311673684643", "exchange_upper": "0.120078948261220036", "sum_upper": "0.849931259934904678", "seconds": 231.8}
+PASS S[4096] I_sq lower > 0 and P_sq lower > 0  
+PASS S[4096] norm + exchange < 1  0.849931259934904678
+Method S {"per_octave": 16384, "bins": 458752, "I_sq": ["0.527471904851913274", "0.528253055299849014"], "P_sq": ["0.115564051966302597", "0.116881769437875118"], "norm_upper": "0.729049219514091519", "exchange_upper": "0.118102509816062320", "sum_upper": "0.847151729330153838", "seconds": 959.9}
+PASS S[16384] I_sq lower > 0 and P_sq lower > 0  
+PASS S[16384] norm + exchange < 1  0.847151729330153838
+PASS I on the square < 0.559854  ['0.527471904', '0.528253056']
+PASS P on the square < 0.150150  ['0.115564051', '0.116881770']
+PASS sqrt(I) incl. tails < 0.750409  0.729049220
+PASS P incl. tails < 0.151371  0.118102510
+PASS sqrt(I) + P < 0.903  0.847151730
+Method D {"per_octave": 64, "bins": 1792, "pairs": 1606528, "I_sq": ["0.505916034088873058", "0.550752981622972661"], "P_sq": ["0.058798108939906420", "0.173805499539112157"], "norm_upper": "0.744320287777533073", "exchange_upper": "0.175026239917299359", "sum_upper": "0.919346527694832431", "seconds": 48.6}
+PASS D norm + exchange < 1  0.919346527694832431
+PASS D norm < 0.745  0.744320287777533073
+PASS D exchange < 0.178  0.175026239917299359
+PASS D sum < 0.923  0.919346527694832431
+PASS S and D enclosures of I_sq intersect  
+PASS S and D enclosures of P_sq intersect  
+Method S wide {"window_exponents": [-24, 14], "per_octave": 1024, "bins": 38912, "I_sq": ["0.521615128421368865", "0.534111331089347594"], "P_sq": ["0.105683398274022550", "0.126761938513764584"], "square_tail": ["0.000767739407999405", "0.000767739407999406"], "trace_tail": ["0.000004768372150465", "0.000004768372150466"], "I_total": ["0.521615128421", "0.534879070498"], "P_total": ["0.105678629901", "0.126766706886"], "norm_upper": "0.731354271538320203", "exchange_upper": "0.126766706885915050", "sum_upper": "0.858120978424235252", "seconds": 56.8}
+PASS wide window: norm + exchange < 1  0.858120978424235252
+20/20 checks passed. PASS = True. 1306.3 s
+PASS  Independent atomic, molecular and Appendix A checks
+real 1411.25
+user 732.12
+sys 14.23

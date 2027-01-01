@@ -1,0 +1,14 @@
+/.venv/
+/.ruff_cache/
+/tmp/
+/build/
+/paper/*.aux
+/paper/*.log
+/paper/*.out
+/paper/*.synctex.gz
+*.py[cod]
+__pycache__/
+.DS_Store
+/forbidden-fifteenth-electron-*.zip
+/forbidden-fifteenth-electron-*.zip.sha256
+/.lean-controls-*/
