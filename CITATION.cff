@@ -1,28 +1,35 @@
 cff-version: 1.2.0
-message: "Please cite the preprint for the mathematical argument and this release for the verification code and certificates."
+message: "Please cite the preprint for the mathematical argument and this release for the end-to-end Lean 4 formalization, verification code, and certificates."
 type: software
 title: "Gaps in the Sequence of Bound Electron Numbers for Fixed Unit-Charge Protons"
-version: "1.0.0"
-date-released: 2026-12-31
+version: "2.0.0"
+date-released: 2027-01-02
 authors:
   - family-names: Leach
     given-names: Taylor
     affiliation: Independent Researcher
     email: tee@bhfmgmt.com
+    orcid: "https://orcid.org/0009-0007-2475-6573"
 license: MIT
 abstract: >-
-  Verification software and finite certificates for two fixed-proton
-  configurations with missing electron counts 15 and 20. The release
-  includes an independent interval implementation, a finite Lean 4
-  certificate kernel and the accompanying preprint. The manuscript and
-  its figures are licensed separately under CC BY 4.0.
+  End-to-end Lean 4.37.1 + Mathlib formalization, independent dual-checker
+  certification reports (Lean C++ kernel and Rust nanoda 0.4.31), independent
+  interval verifiers, and accompanying preprint proving gaps in the sequence
+  of bound electron numbers for two fixed unit-charge proton configurations
+  (I9 at N = 15 and Int3 at N = 20), Hill's 1977 negative hydrogen ion
+  uniqueness theorem, and quantitative minimizing-sequence escape at both
+  thresholds. All end-to-end Lean 4 theorems rest on a frozen 88-line
+  specification using only Lean's three standard axioms (propext,
+  Classical.choice, Quot.sound). The manuscript and figures are licensed
+  separately under CC BY 4.0.
 keywords:
   - mathematical physics
   - electron binding
   - spectral theory
   - Coulomb Hamiltonians
-  - interval arithmetic
+  - formal verification
   - Lean 4
+  - interval arithmetic
 preferred-citation:
   type: unpublished
   title: "Gaps in the Sequence of Bound Electron Numbers for Fixed Unit-Charge Protons"
@@ -31,8 +38,9 @@ preferred-citation:
       given-names: Taylor
       affiliation: Independent Researcher
       email: tee@bhfmgmt.com
-  year: 2026
-  month: 12
-  date-released: 2026-12-31
-  notes: "Preprint, December 31, 2026. Accompanied by verification package 1.0.0."
+      orcid: "https://orcid.org/0009-0007-2475-6573"
+  year: 2027
+  month: 1
+  date-released: 2027-01-02
+  notes: "Preprint (hexagon:2701.00688v1) accompanied by end-to-end Lean 4 verification package 2.0.0."
   license: CC-BY-4.0

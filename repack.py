@@ -13,8 +13,8 @@ from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
-BASENAME = "forbidden-fifteenth-electron-v1.0.0"
-STAMP = (2026, 12, 31, 12, 0, 0)
+BASENAME = "forbidden-fifteenth-electron-v2.0.0"
+STAMP = (2027, 1, 2, 12, 0, 0)
 
 
 def inventory():
